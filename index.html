@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok 3D Adaptive Story Animator</title>
+  <style>
+    :root {
+      --bg: #080a10; --card: #111623; --card2: #181f32;
+      --a1: #ff2d55; --a2: #00f2ea; --a3: #ffb703;
+      --txt: #f5f7fb; --mut: #9aa4b8; --bdr: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(255,45,85,0.16), transparent 36%),
+                  radial-gradient(circle at 85% 18%, rgba(0,242,234,0.14), transparent 38%), var(--bg);
+      color: var(--txt); min-height: 100vh; padding: 14px 12px 48px; display: flex; flex-direction: column; align-items: center;
+    }
+    .top {
+      width: 100%; max-width: 1100px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(17,22,35,0.9); border: 1px solid var(--bdr); border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; animation: fadeUp .35s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; color: #080a10;
+      background: linear-gradient(135deg, var(--a1), var(--a2)); animation: floatY 3s ease-in-out infinite;
+    }
+    h1 { font-size: 1.12rem; background: linear-gradient(90deg, #fff, var(--a2), var(--a1)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .pill { font-size: 0.76rem; color: var(--a2); background: var(--card2); border: 1px solid var(--bdr); padding: 6px 11px; border-radius: 999px; }
+    .grid { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 1fr 375px; gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(17,22,35,0.92); border: 1px solid var(--bdr); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+      transition: border-color .2s ease; animation: fadeUp .4s ease;
+    }
+    .card:hover { border-color: rgba(0,242,234,0.28); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.79rem; color: var(--mut); margin: 10px 0 5px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; background: #0a0d16; border: 1px solid var(--bdr); color: var(--txt); border-radius: 11px; padding: 10px 12px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--a2); box-shadow: 0 0 0 3px rgba(0,242,234,0.14); }
+    textarea { min-height: 135px; resize: vertical; line-height: 1.4; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: none; border-radius: 11px; padding: 10px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .b-main { background: linear-gradient(135deg, var(--a1), #ff6b3d); color: #fff; flex: 1; }
+    .b-cyan { background: linear-gradient(135deg, var(--a2), #38bdf8); color: #071018; }
+    .b-pause { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #191002; }
+    .b-play { background: linear-gradient(135deg, #22c55e, #10b981); color: #06130b; }
+    .b-sub { background: var(--card2); color: var(--txt); border: 1px solid var(--bdr); }
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 580px; border-radius: 20px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.14); background: #05070c; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+    canvas#cv { width: 100%; height: 100%; display: block; }
+    .pause-tag {
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(8,10,16,0.45); pointer-events: none;
+    }
+    .pause-tag.show { display: flex; }
+    .pause-tag span { background: #fbbf24; color: #150e02; padding: 9px 16px; border-radius: 999px; font-weight: 900; font-size: 0.85rem; }
+    .bar { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--a2), var(--a1)); transition: width .12s linear; }
+    .meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--mut); margin-top: 6px; }
+    .log { margin-top: 10px; font-size: 0.8rem; color: var(--mut); background: #0a0d16; border: 1px solid var(--bdr); border-radius: 11px; padding: 9px 11px; }
+    a.dl {
+      display: none; margin-top: 10px; text-align: center; text-decoration: none; padding: 11px; border-radius: 11px;
+      background: rgba(34,197,94,0.18); border: 1px solid rgba(34,197,94,0.48); color: #86efac; font-weight: 800; font-size: 0.88rem;
+    }
+    a.dl.show { display: block; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; max-height: 170px; overflow-y: auto; }
+    .sc-card { background: var(--card2); border: 1px solid var(--bdr); border-radius: 10px; padding: 7px 9px; font-size: 0.74rem; }
+    .sc-card b { color: var(--a2); display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">3D</div>
+      <div>
+        <h1>TikTok 3D Adaptive Story Animator</h1>
+        <div style="font-size:0.76rem;color:var(--mut);">Voce standard pe toate clipurile • Cadre adaptate • Personaj 3D • Cuvinte-cheie • Export video</div>
+      </div>
+    </div>
+    <div class="pill" id="statusPill">Voce Standard Activă</div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <strong>1. Tematică & Cadre Adaptate Dinamic la Scenariu</strong>
+        <label for="topic">Tematica videoclipului</label>
+        <input id="topic" type="text" value="De ce te îngrași de la gustările de seară?" />
+        <div class="row2">
+          <div>
+            <label for="scenesNum">Număr cadre</label>
+            <select id="scenesNum">
+              <option value="6">6 cadre</option>
+              <option value="8" selected>8 cadre</option>
+              <option value="10">10 cadre</option>
+            </select>
+          </div>
+          <div>
+            <label for="charMode">Personaj principal 3D</label>
+            <select id="charMode">
+              <option value="rig3d" selected>Personaj 3D Articulat (posturi adaptate)</option>
+              <option value="custom3d">Imaginea mea 3D (decupată automat)</option>
+            </select>
+          </div>
+        </div>
+        <label for="customImg">Încarcă poza personajului tău 3D (opțional)</label>
+        <input id="customImg" type="file" accept="image/*" />
+        <div class="btns">
+          <button class="b-cyan" id="genBtn">✨ Generează Scenariu Adaptat</button>
+          <button class="b-sub" id="demoBtn">⚡ Adaptează la Tematică</button>
+        </div>
+        <label for="scriptBox">Scenariu (fiecare linie/paragraf generează propriul cadru și cuvânt-cheie)</label>
+        <textarea id="scriptBox"></textarea>
+        <div class="cards-grid" id="sceneCards"></div>
+      </div>
+
+      <div class="card">
+        <strong>2. Voce Standard (Identică la Toate Videoclipurile) & API</strong>
+        <div class="row2">
+          <div>
+            <label for="voicePreset">Profil voce standard</label>
+            <select id="voicePreset">
+              <option value="standard_clip1" selected>Standard Clip 1 (dinamic & expresiv)</option>
+              <option value="narrator_calm">Narator clar & echilibrat</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceSrc">Motor voce</label>
+            <select id="voiceSrc">
+              <option value="browser" selected>Voce Browser (standard fără setări)</option>
+              <option value="elevenlabs">ElevenLabs (voce fixă / cont)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="elevenKey">ElevenLabs API Key (opțional)</label>
+            <input id="elevenKey" type="password" placeholder="sk_..." />
+          </div>
+          <div>
+            <label for="voiceId">Voce ElevenLabs standard (ID / Nume)</label>
+            <div style="display:flex;gap:6px;">
+              <select id="voiceId"><option value="21m00Tcm4TlvDq8ikWAM">Rachel (Standard)</option></select>
+              <button type="button" class="b-sub" id="voicesBtn">↻</button>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="geminiKey">Gemini API Key (opțional)</label>
+            <input id="geminiKey" type="password" placeholder="AIza..." />
+          </div>
+          <div>
+            <label for="lockVoice">Blocare voce la toate clipurile</label>
+            <select id="lockVoice">
+              <option value="1" selected>Da — păstrează aceeași voce mereu</option>
+              <option value="0">Nu — schimb liber</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <strong>3. Previzualizare, Play/Pauză & Descărcare</strong>
+        <div class="stage" style="margin-top:10px;">
+          <canvas id="cv" width="720" height="1280"></canvas>
+          <div class="pause-tag" id="pauseTag"><span>⏸ PAUZĂ</span></div>
+        </div>
+        <div class="bar"><div id="prog"></div></div>
+        <div class="meta">
+          <span id="timeTxt">00:00 / 00:00</span>
+          <span id="sceneTxt">Cadru 1</span>
+        </div>
+        <div class="btns">
+          <button class="b-main" id="startBtn">🎬 Generează & Pornește</button>
+          <button class="b-pause" id="pauseBtn" disabled>⏸ Pauză</button>
+          <button class="b-sub" id="stopBtn" disabled>⏹ Stop & Salvează</button>
+        </div>
+        <a id="dlLink" class="dl" download="tiktok-3d-adaptat.webm">⬇ Descarcă videoclipul creat (.webm)</a>
+        <div class="log" id="logBox">Vocea standard este pregătită și se aplică automat la toate clipurile.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const cv = $("cv"), ctx = cv.getContext("2d");
+
+    const POSES = ["explain", "pointLeft", "pointRight", "shock", "run", "hero"];
+
+    const st = {
+      scenes: [], dur: 16, t: 0, playing: false, paused: false,
+      lastNow: null, raf: null, actx: null, asrc: null, abuf: null,
+      aOff: 0, aStart: 0, rec: null, chunks: [], dest: null, dlUrl: null,
+      cutoutImg: null
+    };
+
+    const PERSIST_IDS = ["geminiKey", "elevenKey", "voiceSrc", "voiceId", "voicePreset", "lockVoice"];
+    PERSIST_IDS.forEach((k) => {
+      const v = localStorage.getItem("tt3d_" + k);
+      if (v !== null && $(k)) $(k).value = v;
+      const saveVal = () => {
+        if ($("lockVoice")?.value === "1" || k === "geminiKey" || k === "elevenKey" || k === "lockVoice") {
+          localStorage.setItem("tt3d_" + k, $(k).value);
+        }
+      };
+      $(k)?.addEventListener("input", saveVal);
+      $(k)?.addEventListener("change", saveVal);
+    });
+
+    function getStandardVoiceParams() {
+      if ($("voicePreset").value === "narrator_calm") {
+        return { rate: 1.0, pitch: 1.0, stability: 0.65, similarity: 0.8 };
+      }
+      // Profil standard inspirat din ritmul și expresivitatea din clipul atașat
+      return { rate: 1.12, pitch: 1.14, stability: 0.36, similarity: 0.82 };
+    }
+
+    function speakStandardBrowser(fullText) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(fullText);
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const roVoice = voices.find((v) => /ro(-|_|$)/i.test(v.lang));
+      if (roVoice) u.voice = roVoice;
+      u.lang = roVoice?.lang || "ro-RO";
+      const vp = getStandardVoiceParams();
+      u.rate = vp.rate;
+      u.pitch = vp.pitch;
+      window.speechSynthesis.speak(u);
+    }
+
+    function logMsg(m) { $("logBox").textContent = m; $("statusPill").textContent = m.slice(0, 28); }
+
+    function cleanCharacterCanvas(img) {
+      const maxS = 520, sc = Math.min(maxS / img.width, maxS / img.height, 1);
+      const w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+      const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h;
+      const c = tmp.getContext("2d"); c.drawImage(img, 0, 0, w, h);
+      const id = c.getImageData(0, 0, w, h), d = id.data;
+      const vis = new Uint8Array(w * h), q = [];
+      for (let x = 0; x < w; x++) { q.push(x, (h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { q.push(y * w, y * w + (w - 1)); }
+      while (q.length) {
+        const idx = q.pop();
+        if (vis[idx]) continue; vis[idx] = 1;
+        const p = idx * 4, r = d[p], g = d[p + 1], b = d[p + 2];
+        if (Math.abs(r - g) < 12 && Math.abs(g - b) < 12 && r > 185) {
+          d[p + 3] = 0;
+          const x = idx % w, y = (idx / w) | 0;
+          if (x > 0) q.push(idx - 1); if (x < w - 1) q.push(idx + 1);
+          if (y > 0) q.push(idx - w); if (y < h - 1) q.push(idx + w);
+        }
+      }
+      c.putImageData(id, 0, 0);
+      return tmp;
+    }
+
+    $("customImg").addEventListener("change", (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          st.cutoutImg = cleanCharacterCanvas(img);
+          $("charMode").value = "custom3d";
+          renderFrame(st.t);
+          logMsg("Personajul tău 3D a fost încărcat și decupat.");
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    function rr(x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+    }
+
+    function hashText(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function analyzeSentence(text, idx) {
+      const h = hashText(text + "_" + idx);
+      const s = text.toLowerCase();
+
+      let widget = "graph";
+      if (/compar|vs|decât|diferenț|între|versus/.test(s)) widget = "compare";
+      else if (/crește|urcă|nivel|procent|%|litr|kg|volum|creșter/.test(s)) widget = "meter";
+      else if (/avarie|greșeal|capcan|pericol|atenție|bloc|problem|risc/.test(s)) widget = "alert";
+      else if (/timp|zi|noapt|seară|rapid|minute|ore|ceas|vitez/.test(s)) widget = "clock";
+      else if (/rețea|creier|hormon|sistem|conect|lanț|proces/.test(s)) widget = "nodes";
+      else widget = ["graph", "compare", "meter", "alert", "clock", "nodes"][h % 6];
+
+      const numMatch = text.match(/\b\d+(?:[.,]\d+)?\s*(?:%|kg|l|ore|zile|ani|lei|euro|x)?\b/i);
+      const stop = new Set(["care", "este", "sunt", "pentru", "dintr", "dintre", "fără", "prin", "peste", "mult", "puțin", "foarte", "doar", "chiar", "atunci", "când", "unde", "cum", "de", "la", "în", "pe", "cu", "și", "sau", "dar", "ca", "un", "o", "te", "ți", "se", "nu", "mai", "tot", "aici", "acolo", "despre", "acest", "această", "astfel"]);
+      const words = text.toUpperCase().replace(/[^A-ZĂÂÎȘȚ0-9\s!]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !stop.has(w.toLowerCase()));
+      const kw = numMatch ? numMatch[0].toUpperCase() : (words.slice(0, 2).join(" ") || "IDEE");
+
+      const palettes = [
+        { skyTop: "#141d38", skyBot: "#090d1a", floor: "#1f2b4d", accent: "#00f2ea", hi: "#ff2d55", outfit: "#2563eb" },
+        { skyTop: "#291224", skyBot: "#0e0811", floor: "#3d1b35", accent: "#ff2d55", hi: "#ffb703", outfit: "#f97316" },
+        { skyTop: "#0e2923", skyBot: "#071310", floor: "#173f36", accent: "#22c55e", hi: "#00f2ea", outfit: "#0ea5e9" },
+        { skyTop: "#261c0d", skyBot: "#0e0a05", floor: "#3d2c14", accent: "#ffb703", hi: "#ef4444", outfit: "#8b5cf6" },
+        { skyTop: "#1b1436", skyBot: "#090714", floor: "#2c2154", accent: "#a855f7", hi: "#00f2ea", outfit: "#ec4899" }
+      ];
+      const pal = palettes[h % palettes.length];
+      const pose = /alerg|rapid|vitez|mișc/.test(s) ? "run" : (/șoc|capcan|avarie|atenție/.test(s) ? "shock" : POSES[h % POSES.length]);
+
+      return { index: idx + 1, text, keyword: kw, widget, pal, pose, seed: (h % 97) / 100 };
+    }
+
+    function demoScenes(topic, n) {
+      const top = (topic || "subiectul ales").trim();
+      const templates = [
+        `Ce se întâmplă în spate când vorbești despre ${top}?`,
+        `La început pare o schimbare mică, dar efectul crește treptat.`,
+        `Compară varianta obișnuită cu ce se întâmplă dacă repeți pasul zilnic.`,
+        `Semnalele din sistem se leagă în lanț și schimbă ritmul obișnuit.`,
+        `Când trece prea mult timp fără ajustare, apare blocajul sau avaria.`,
+        `Observă cum un detaliu simplu modifică complet rezultatul final.`,
+        `Cu o ajustare clară, întorci direcția exact în favoarea ta.`,
+        `Reține ideea principală ca să o aplici imediat în practică.`
+      ];
+      return Array.from({ length: n }, (_, i) => {
+        const line = templates[i % templates.length].replace(/\{topic\}/gi, top);
+        const enriched = i === 0 && !line.toLowerCase().includes(top.toLowerCase()) ? `${line} (${top})` : line;
+        return analyzeSentence(enriched, i);
+      });
+    }
+
+    async function genScript() {
+      const topic = $("topic").value.trim(), n = parseInt($("scenesNum").value, 10) || 8, key = $("geminiKey").value.trim();
+      if (!topic) return logMsg("Scrie o tematică mai întâi.");
+      if (!key) {
+        setScenes(demoScenes(topic, n));
+        return logMsg("Am adaptat cadrele la tematica ta (vocea standard rămâne activă).");
+      }
+      logMsg("Generez scenariu adaptat cu Gemini...");
+      try {
+        let model = "gemini-2.5-flash";
+        try {
+          const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (lr.ok) {
+            const ld = await lr.json();
+            const m = (ld.models || []).find((x) => (x.supportedGenerationMethods || []).includes("generateContent") && /gemini-(2\.5|2\.0|1\.5)-flash/.test(x.name));
+            if (m) model = m.name.replace(/^models\//, "");
+          }
+        } catch (_) {}
+        const prompt = `Scrie un scenariu scurt de TikTok în română despre: "${topic}". Împarte în exact ${n} fraze scurte, directe, colocviale, fiecare cu o idee clară. Returnează DOAR un JSON array de string-uri.`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.85 } })
+        });
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = raw.match(/\[[\s\S]*\]/);
+        if (!match) throw new Error("JSON invalid");
+        const arr = JSON.parse(match[0]).map((x) => String(x).trim()).filter(Boolean).slice(0, n);
+        setScenes(arr.map((text, i) => analyzeSentence(text, i)));
+        logMsg(`Scenariu adaptat generat cu ${model}.`);
+      } catch (e) {
+        setScenes(demoScenes(topic, n));
+        logMsg(`Fallback adaptat (${e.message}).`);
+      }
+    }
+
+    function setScenes(list) {
+      st.scenes = list;
+      $("scriptBox").value = list.map((s) => s.text).join("\n\n");
+      renderCards();
+      rebuildTiming();
+      renderFrame(0);
+    }
+
+    function parseBox() {
+      const lines = $("scriptBox").value.split(/\n+/).map((l) => l.replace(/^\d+[\).\-\s]+/, "").trim()).filter(Boolean);
+      const arr = lines.length ? lines : demoScenes($("topic").value, parseInt($("scenesNum").value, 10) || 8).map((s) => s.text);
+      st.scenes = arr.map((text, i) => analyzeSentence(text, i));
+      renderCards();
+    }
+
+    function renderCards() {
+      $("sceneCards").innerHTML = st.scenes.map((s) =>
+        `<div class="sc-card"><b>#${s.index} • ${s.widget.toUpperCase()}</b>${s.keyword}</div>`
+      ).join("");
+    }
+
+    function rebuildTiming(exactDur = null) {
+      const weights = st.scenes.map((s) => Math.max(2.6, s.text.split(/\s+/).length * 0.36));
+      const sum = weights.reduce((a, b) => a + b, 0) || 1;
+      const scale = exactDur && exactDur > 0 ? exactDur / sum : 1;
+      let cur = 0;
+      st.scenes.forEach((sc, i) => {
+        sc.start = cur;
+        sc.end = cur + weights[i] * scale;
+        cur = sc.end;
+      });
+      st.dur = cur || 12;
+      updateBar();
+    }
+
+    function drawAdaptiveScene(sc, t, p) {
+      const w = cv.width, h = cv.height;
+      const floorY = h * 0.72;
+      const { skyTop, skyBot, floor, accent, hi } = sc.pal;
+
+      const sg = ctx.createLinearGradient(0, 0, 0, floorY);
+      sg.addColorStop(0, skyTop); sg.addColorStop(1, skyBot);
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, w, floorY);
+
+      ctx.fillStyle = floor; ctx.fillRect(0, floorY, w, h - floorY);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 2;
+      for (let i = -4; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(w / 2 + i * 45, floorY);
+        ctx.lineTo(w / 2 + i * 185 + Math.sin(t * 1.4 + i + sc.seed * 6) * 14, h); ctx.stroke();
+      }
+
+      ctx.save();
+      const bob = Math.sin(t * 4 + sc.seed * 10) * 6;
+      if (sc.widget === "compare") {
+        ctx.fillStyle = "rgba(10,14,26,0.78)"; rr(130, 165 + bob, 460, 150, 22); ctx.fill();
+        ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = accent; ctx.font = "900 34px sans-serif"; ctx.textAlign = "center"; ctx.fillText("VARIANTA 1", 235, 250 + bob);
+        ctx.fillStyle = hi; ctx.font = "900 28px sans-serif"; ctx.fillText("VS", 360, 248 + bob);
+        ctx.fillStyle = hi; ctx.font = "900 34px sans-serif"; ctx.fillText("VARIANTA 2", 485, 250 + bob);
+      } else if (sc.widget === "meter") {
+        const bw = 460, bx = (w - bw) / 2, by = 225 + bob;
+        ctx.fillStyle = "rgba(255,255,255,0.12)"; rr(bx, by, bw, 42, 21); ctx.fill();
+        const fw = Math.max(46, bw * Math.min(1, 0.25 + p * 0.75));
+        ctx.fillStyle = hi; rr(bx, by, fw, 42, 21); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "800 24px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(`DINAMICĂ: ${Math.round((fw / bw) * 100)}%`, w / 2, by - 16);
+      } else if (sc.widget === "alert") {
+        const r = 52 + ((t * 50) % 65);
+        ctx.strokeStyle = hi; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(w / 2, 235, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = hi; ctx.font = "900 44px sans-serif"; ctx.textAlign = "center"; ctx.fillText("!", w / 2, 250);
+      } else if (sc.widget === "clock") {
+        ctx.fillStyle = "rgba(10,14,26,0.82)"; ctx.beginPath(); ctx.arc(w / 2, 235, 76, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = accent; ctx.lineWidth = 5; ctx.stroke();
+        const a = -Math.PI / 2 + t * 3.2;
+        ctx.strokeStyle = hi; ctx.beginPath(); ctx.moveTo(w / 2, 235); ctx.lineTo(w / 2 + Math.cos(a) * 55, 235 + Math.sin(a) * 55); ctx.stroke();
+      } else if (sc.widget === "nodes") {
+        const pts = [[190, 210], [360, 175], [530, 215], [275, 315], [445, 315]];
+        ctx.strokeStyle = accent; ctx.lineWidth = 3;
+        pts.forEach(([x1, y1], idx) => pts.slice(idx + 1).forEach(([x2, y2]) => {
+          ctx.beginPath(); ctx.moveTo(x1, y1 + Math.sin(t * 3 + idx) * 7); ctx.lineTo(x2, y2); ctx.stroke();
+        }));
+        pts.forEach(([x, y], idx) => {
+          ctx.fillStyle = idx % 2 ? hi : accent;
+          ctx.beginPath(); ctx.arc(x, y + Math.sin(t * 3 + idx) * 7, 18, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        [65, 115, 165].forEach((bh, idx) => {
+          const curH = bh * (0.65 + 0.35 * Math.sin(t * 4 + idx));
+          ctx.fillStyle = idx === 2 ? hi : accent;
+          rr(225 + idx * 105, 310 - curH + bob, 68, curH, 12); ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    function drawCharacter(sc, t, talking) {
+      const cx = cv.width / 2, baseY = cv.height * 0.74;
+      const bounce = Math.abs(Math.sin(t * (sc.pose === "run" ? 11 : talking ? 7 : 3))) * (sc.pose === "run" ? 20 : 10);
+
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, baseY + 14, 105, 20, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.48)"; ctx.fill();
+      ctx.restore();
+
+      if ($("charMode").value === "custom3d" && st.cutoutImg) {
+        ctx.save();
+        const tilt = sc.pose === "pointLeft" ? -0.07 : sc.pose === "pointRight" ? 0.07 : Math.sin(t * 4) * 0.04;
+        ctx.translate(cx, baseY - bounce); ctx.rotate(tilt);
+        const s = Math.min(350 / st.cutoutImg.width, 460 / st.cutoutImg.height);
+        const dw = st.cutoutImg.width * s, dh = st.cutoutImg.height * s;
+        ctx.drawImage(st.cutoutImg, -dw / 2, -dh, dw, dh);
+        ctx.restore();
+        return;
+      }
+
+      ctx.save();
+      ctx.translate(cx, baseY - bounce);
+
+      const legSwing = sc.pose === "run" ? Math.sin(t * 11) * 0.45 : 0;
+      [-26, 26].forEach((lx, idx) => {
+        ctx.save(); ctx.translate(lx, -125); ctx.rotate(idx === 0 ? legSwing : -legSwing);
+        ctx.fillStyle = "#1e293b"; rr(-16, 0, 32, 112, 14); ctx.fill();
+        ctx.fillStyle = "#0f172a"; rr(-20, 102, 44, 24, 12); ctx.fill();
+        ctx.restore();
+      });
+
+      const tg = ctx.createLinearGradient(-65, -275, 65, -120);
+      tg.addColorStop(0, sc.pal.outfit); tg.addColorStop(1, "#0f172a");
+      ctx.fillStyle = tg; rr(-64, -275, 128, 158, 36); ctx.fill();
+
+      const talkWave = Math.sin(t * (talking ? 12 : 4)) * 0.18;
+      let lAng = 0.25 + talkWave, rAng = -0.25 - talkWave;
+      if (sc.pose === "pointLeft") { lAng = 1.45 + talkWave; rAng = -0.2; }
+      else if (sc.pose === "pointRight") { lAng = 0.2; rAng = -1.45 - talkWave; }
+      else if (sc.pose === "shock") { lAng = 2.55 + talkWave; rAng = -2.55 - talkWave; }
+      else if (sc.pose === "run") { lAng = -legSwing * 1.3; rAng = legSwing * 1.3; }
+      else if (sc.pose === "hero") { lAng = 1.1; rAng = -1.1; }
+
+      [{ x: -66, ang: lAng }, { x: 66, ang: rAng }].forEach((arm) => {
+        ctx.save(); ctx.translate(arm.x, -252); ctx.rotate(arm.ang);
+        ctx.fillStyle = sc.pal.outfit; rr(-14, 0, 28, 102, 14); ctx.fill();
+        ctx.fillStyle = "#f6c28b"; ctx.beginPath(); ctx.arc(0, 108, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      const hy = -345 + Math.sin(t * 6) * 3;
+      const hg = ctx.createRadialGradient(-22, hy - 22, 10, 0, hy, 76);
+      hg.addColorStop(0, "#ffe8cc"); hg.addColorStop(0.65, "#f1b880"); hg.addColorStop(1, "#a16234");
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, hy, 68, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#78350f";
+      ctx.beginPath(); ctx.arc(0, hy - 18, 66, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+
+      [-22, 22].forEach((ex) => {
+        ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(ex, hy - 4, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(ex, hy - 4, 8, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const mouthR = sc.pose === "shock" ? 16 : talking ? 7 + Math.abs(Math.sin(t * 15)) * 11 : 5;
+      ctx.fillStyle = "#450a0a"; ctx.beginPath(); ctx.ellipse(0, hy + 28, 15, mouthR, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawKeyword(sc, t) {
+      if (!sc?.keyword) return;
+      const w = cv.width, y = cv.height * 0.855;
+      const pop = 1 + Math.sin(t * 8) * 0.04;
+      ctx.save();
+      ctx.translate(w / 2, y); ctx.scale(pop, pop);
+      ctx.font = "900 38px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineWidth = 8; ctx.strokeStyle = "#05070c";
+      ctx.strokeText(sc.keyword, 0, 0);
+      ctx.fillStyle = sc.pal.accent;
+      ctx.fillText(sc.keyword, 0, 0);
+      ctx.restore();
+    }
+
+    function renderFrame(t) {
+      if (!st.scenes.length) { parseBox(); rebuildTiming(); }
+      const sc = st.scenes.find((s) => t >= s.start && t <= s.end) || st.scenes[st.scenes.length - 1];
+      const p = sc ? Math.max(0, Math.min(1, (t - sc.start) / Math.max(0.1, sc.end - sc.start))) : 0;
+      drawAdaptiveScene(sc, t, p);
+      drawCharacter(sc, t, st.playing && !st.paused);
+      drawKeyword(sc, t);
+      $("sceneTxt").textContent = `Cadru ${sc.index}/${st.scenes.length} • ${sc.keyword}`;
+    }
+
+    function fmt(s) {
+      const n = Math.max(0, Math.floor(s || 0));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function updateBar() {
+      $("prog").style.width = `${st.dur > 0 ? Math.min(100, (st.t / st.dur) * 100) : 0}%`;
+      $("timeTxt").textContent = `${fmt(st.t)} / ${fmt(st.dur)}`;
+    }
+
+    function ensureAudio() {
+      if (!st.actx) st.actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (st.actx.state === "suspended") st.actx.resume();
+      return st.actx;
+    }
+
+    function playAudioFrom(off) {
+      stopAudioOnly();
+      if (!st.abuf) return;
+      const ac = ensureAudio(), src = ac.createBufferSource();
+      src.buffer = st.abuf;
+      if (st.dest) src.connect(st.dest);
+      src.connect(ac.destination);
+      src.start(0, Math.max(0, Math.min(off, st.abuf.duration - 0.05)));
+      st.asrc = src; st.aOff = off; st.aStart = ac.currentTime;
+    }
+
+    function stopAudioOnly() {
+      if (st.asrc) { try { st.asrc.stop(); st.asrc.disconnect(); } catch (_) {} st.asrc = null; }
+    }
+
+    function finalizeDownload() {
+      if (st.chunks.length) {
+        if (st.dlUrl) URL.revokeObjectURL(st.dlUrl);
+        st.dlUrl = URL.createObjectURL(new Blob(st.chunks, { type: "video/webm" }));
+        $("dlLink").href = st.dlUrl;
+        $("dlLink").classList.add("show");
+      }
+    }
+
+    function tick(now) {
+      if (!st.playing) return;
+      if (!st.paused) {
+        if (st.lastNow == null) st.lastNow = now;
+        const dt = (now - st.lastNow) / 1000; st.lastNow = now;
+        st.t = st.abuf && st.actx ? Math.min(st.dur, st.aOff + (st.actx.currentTime - st.aStart)) : Math.min(st.dur, st.t + dt);
+        renderFrame(st.t); updateBar();
+        if (st.t >= st.dur) return endRun();
+      } else { st.lastNow = now; }
+      st.raf = requestAnimationFrame(tick);
+    }
+
+    function setPauseUi(p) {
+      $("pauseBtn").textContent = p ? "▶ Play" : "⏸ Pauză";
+      $("pauseBtn").className = p ? "b-play" : "b-pause";
+      $("pauseTag").classList.toggle("show", p);
+    }
+
+    function togglePause() {
+      if (!st.playing) {
+        if (st.t >= st.dur) st.t = 0;
+        st.playing = true; st.paused = false; st.lastNow = performance.now();
+        $("pauseBtn").disabled = false; $("stopBtn").disabled = false; setPauseUi(false);
+        if (st.abuf) playAudioFrom(st.t);
+        st.raf = requestAnimationFrame(tick); return;
+      }
+      st.paused = !st.paused; setPauseUi(st.paused);
+      if (st.paused) {
+        stopAudioOnly(); window.speechSynthesis?.pause?.();
+        if (st.rec?.state === "recording") try { st.rec.pause(); } catch (_) {}
+        logMsg("Pe pauză.");
+      } else {
+        st.lastNow = performance.now();
+        if (st.abuf) playAudioFrom(st.t);
+        window.speechSynthesis?.resume?.();
+        if (st.rec?.state === "paused") try { st.rec.resume(); } catch (_) {}
+        logMsg("Redare reluată.");
+      }
+    }
+
+    function endRun() {
+      st.playing = false; st.paused = false; cancelAnimationFrame(st.raf);
+      stopAudioOnly(); window.speechSynthesis?.cancel?.();
+      setPauseUi(false); $("pauseBtn").disabled = false; $("stopBtn").disabled = true;
+      if (st.rec && st.rec.state !== "inactive") { try { st.rec.stop(); } catch (_) {} }
+      else finalizeDownload();
+      logMsg("Gata! Poți descărca videoclipul sau apăsa Play.");
+    }
+
+    async function startRun() {
+      endRun(); parseBox(); rebuildTiming(); st.t = 0; st.abuf = null; $("dlLink").classList.remove("show");
+      const full = st.scenes.map((s) => s.text).join(" ");
+      const vp = getStandardVoiceParams();
+
+      if ($("voiceSrc").value === "elevenlabs" && $("elevenKey").value.trim()) {
+        logMsg("Generez vocea standard prin ElevenLabs...");
+        try {
+          const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${$("voiceId").value}`, {
+            method: "POST",
+            headers: { "xi-api-key": $("elevenKey").value.trim(), "Content-Type": "application/json", "Accept": "audio/mpeg" },
+            body: JSON.stringify({ text: full, model_id: "eleven_multilingual_v2", voice_settings: { stability: vp.stability, similarity_boost: vp.similarity } })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          st.abuf = await ensureAudio().decodeAudioData(await r.arrayBuffer());
+          rebuildTiming(st.abuf.duration);
+        } catch (e) { logMsg(`ElevenLabs indisponibil (${e.message}), folosesc vocea standard.`); speakStandardBrowser(full); }
+      } else {
+        speakStandardBrowser(full);
+      }
+
+      if (cv.captureStream) {
+        try {
+          const vTracks = cv.captureStream(30).getVideoTracks();
+          let aTracks = [];
+          try { const ac = ensureAudio(); st.dest = ac.createMediaStreamDestination(); aTracks = st.dest.stream.getAudioTracks(); } catch (_) {}
+          const stream = new MediaStream([...vTracks, ...aTracks]);
+          st.chunks = [];
+          const rec = new MediaRecorder(stream);
+          rec.ondataavailable = (ev) => ev.data?.size && st.chunks.push(ev.data);
+          rec.onstop = finalizeDownload;
+          rec.start(400); st.rec = rec;
+        } catch (_) { st.rec = null; }
+      }
+
+      st.playing = true; st.paused = false; st.lastNow = performance.now();
+      $("pauseBtn").disabled = false; $("stopBtn").disabled = false; setPauseUi(false);
+      if (st.abuf) playAudioFrom(0);
+      logMsg("Rulează cu vocea standard salvată..."); st.raf = requestAnimationFrame(tick);
+    }
+
+    $("voicesBtn").addEventListener("click", async () => {
+      const k = $("elevenKey").value.trim(); if (!k) return logMsg("Introdu cheia ElevenLabs.");
+      try {
+        const r = await fetch("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": k } });
+        const d = await r.json();
+        if (d.voices?.length) {
+          $("voiceId").innerHTML = d.voices.map((v) => `<option value="${v.voice_id}">${v.name}</option>`).join("");
+          localStorage.setItem("tt3d_voiceId", $("voiceId").value);
+          logMsg(`Încărcate ${d.voices.length} voci.`);
+        }
+      } catch (e) { logMsg(`Eroare voci (${e.message}).`); }
+    });
+
+    $("genBtn").addEventListener("click", genScript);
+    $("demoBtn").addEventListener("click", () => {
+      setScenes(demoScenes($("topic").value, parseInt($("scenesNum").value, 10) || 8));
+      logMsg("Cadre adaptate la tematică.");
+    });
+    $("scriptBox").addEventListener("input", () => { parseBox(); rebuildTiming(); renderFrame(st.t); });
+    $("charMode").addEventListener("change", () => renderFrame(st.t));
+    $("startBtn").addEventListener("click", startRun);
+    $("pauseBtn").addEventListener("click", togglePause);
+    $("stopBtn").addEventListener("click", () => { endRun(); });
+
+    setScenes(demoScenes($("topic").value, 8));
+  </script>
+</body>
+</html>
