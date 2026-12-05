@@ -1,0 +1,49 @@
+{
+  "title": "Calculatorul Cuantic — Gicu",
+  "language": "ro-RO",
+  "aspectRatio": "9:16",
+  "scenes": [
+    {
+      "id": 1,
+      "time": "00:00-00:29",
+      "keyword": "0 ȘI 1",
+      "script": "Ce naiba e ăla calculator cuantic? În primul rând, hârbu tău de telefon și orice calculator normal din lume funcționează cu biți. Dar ce dracu e ăla un bit, mă? Păi, tigaia ta de telefon e o bucată de metal și plastic prin care trece curent. El n-are creier să știe română sau ce e aia o poză. În cipul lui sunt miliarde de întrerupătoare microscopice. Când trece curentul printr-un întrerupător de ăsta, el notează 1. Când se oprește curentul, notează 0. Atât! O singură comandă de-asta, de 0 sau 1, se numește bit. Doar că întrerupătorul ăsta are o mare limită, mă: ori e pornit, ori e oprit. Nu poate fi amândouă deodată.",
+      "prompt": "Stylized 3D CGI vertical scene 9:16, glowing microchip circuit board with millions of tiny switches toggling between 0 and 1, warm studio lighting, clean 3D render style, keyword badge \"0 ȘI 1\"."
+    },
+    {
+      "id": 2,
+      "time": "00:30-01:02",
+      "keyword": "CUBIȚI",
+      "script": "Dar calculatorul cuantic nu mai folosește întrerupătoare din astea, mă. El folosește cubiți. Savanții folosesc direct atomi, adică cele mai mici particule din natură. Iar acolo jos, la nivel de atom, e altă șmecherie. Un cubit de ăsta nu e blocat doar pe 0 sau doar pe 1. Cât timp se calculează acolo, poate să fie și 0 și 1 în același timp. Fiindcă nu mai trebuie să ia variantele pe rând.",
+      "prompt": "Stylized 3D CGI vertical scene 9:16, glowing quantum atom orb floating in dark futuristic space with swirling cyan and magenta energy rings representing both 0 and 1 states simultaneously, keyword badge \"CUBIȚI\"."
+    },
+    {
+      "id": 3,
+      "time": "01:03-01:28",
+      "keyword": "3 MINUTE",
+      "script": "Uite, să zicem că ai o ușă încuiată și un milion de chei într-o găleată. Un calculator normal ia prima cheie, vede că nu merge, o ia pe a doua și tot așa până îl ia naiba. Calculatorul cuantic nu le ia pe rând, mă! El verifică tot milionul de chei în aceeași secundă și îți deschide ușa pe loc. Un calcul uriaș, la care cel mai puternic calculator normal din lume ar munci 10.000 de ani fără oprire, drăcia asta îl rezolvă în doar trei minute.",
+      "prompt": "Stylized 3D CGI vertical scene 9:16, heavy locked door next to a metal bucket overflowing with golden keys and a glowing digital timer showing \"3:00\", dramatic 3D lighting, keyword badge \"3 MINUTE\"."
+    },
+    {
+      "id": 4,
+      "time": "01:29-01:55",
+      "keyword": "-273°C",
+      "script": "Ai vrea și tu unul acasă, nu? Păi nu se poate, pentru că nici măcar nu arată ca un calculator normal, mă, ci ca un cazan aurit, plin cu țevi și cabluri atârnat de tavan. Și știi de ce? Pentru că Qbiții ăștia sunt al naibii de sensibili. Dacă intră puțină căldură la ei sau vibrează podeaua, Qbiții o iau razna și se alege praful de tot calculul. De aia cazanul ăla e, de fapt, un congelator extrem, ținut la -273°. E mai frig decât în spațiu, îngheață până și atomii.",
+      "prompt": "Stylized 3D CGI vertical scene 9:16, golden chandelier-like quantum cryostat machine hanging from ceiling with copper pipes and frost crystals, icy blue glow, temperature indicator \"-273°C\", keyword badge \"-273°C\"."
+    },
+    {
+      "id": 5,
+      "time": "01:56-02:29",
+      "keyword": "TRATAMENTE",
+      "script": "Și ce dracu face mașinăria asta acum? Azi stă doar în laborator. la Google, IBM sau în China. că încă mai dă erori și inginerii încearcă să-l mai regleze. Dar acuși pe viitor, când o să meargă brici, schimbă lumea. Azi, când doctorii vor să facă un medicament nou pentru o boală grea, stau și 15 ani în laborator să testeze substanțele pe rând. Calculatorul cuantic o să testeze milioanele de combinații în câteva zile și o să scoată tratamente foarte rapid. Poate, cine știe! Găsesc ăștia și un tratament să-mi crească dracului părul la loc. Că în ritmul ăsta ajung să-mi pieptăn sprâncenele peste chelie.",
+      "prompt": "Stylized 3D CGI vertical scene 9:16, high-tech science laboratory with glowing molecular structures, glass flasks, and a humorous 3D character touching his hair in disbelief, vibrant colors, keyword badge \"TRATAMENTE\"."
+    },
+    {
+      "id": 6,
+      "time": "02:30-02:55",
+      "keyword": "PAROLE SPARTE",
+      "script": "Numai că vine și partea periculoasă, mă. Pentru că încearcă miliarde de variante simultan, un monstru de ăsta ar putea sparge orice parolă de pe internet în câteva secunde. De la bănci până la codurile secrete de la rachete nucleare ale armatei. Dar cică se lucrează bine și în securitate. Înțelegi acum ce e ăla calculatorul cuantic? Zi, mă, înțelegi? Dacă ai învățat ceva nou de la mine azi, mă poți cinsti cu o cafeluță pe linkul din profil. Eu am fost Gicu. Hai, pa!",
+      "prompt": "Stylized 3D CGI vertical scene 9:16, glowing cracked padlock and launch codes in dark cyber-red and cyan tones with subtle missile silhouette in background, dramatic 3D render, keyword badge \"PAROLE SPARTE\"."
+    }
+  ]
+}

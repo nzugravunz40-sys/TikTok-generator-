@@ -43,7 +43,7 @@
       width: 100%; background: #0a0d16; border: 1px solid var(--bdr); color: var(--txt); border-radius: 11px; padding: 10px 12px; font-size: 0.9rem; outline: none;
     }
     input:focus, textarea:focus, select:focus { border-color: var(--a2); box-shadow: 0 0 0 3px rgba(0,242,234,0.14); }
-    textarea { min-height: 135px; resize: vertical; line-height: 1.4; }
+    textarea { min-height: 145px; resize: vertical; line-height: 1.4; }
     .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     button {
       border: none; border-radius: 11px; padding: 10px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
@@ -87,7 +87,7 @@
       <div class="logo">3D</div>
       <div>
         <h1>TikTok 3D Adaptive Story Animator</h1>
-        <div style="font-size:0.76rem;color:var(--mut);">Voce standard pe toate clipurile • Cadre adaptate • Personaj 3D • Cuvinte-cheie • Export video</div>
+        <div style="font-size:0.76rem;color:var(--mut);">Cadre adaptate pe scenariu • Voce standard salvată • Personaj 3D • Cuvinte-cheie • Export video</div>
       </div>
     </div>
     <div class="pill" id="statusPill">Voce Standard Activă</div>
@@ -98,13 +98,13 @@
       <div class="card">
         <strong>1. Tematică & Cadre Adaptate Dinamic la Scenariu</strong>
         <label for="topic">Tematica videoclipului</label>
-        <input id="topic" type="text" value="De ce te îngrași de la gustările de seară?" />
+        <input id="topic" type="text" value="Ce este un calculator cuantic?" />
         <div class="row2">
           <div>
             <label for="scenesNum">Număr cadre</label>
             <select id="scenesNum">
-              <option value="6">6 cadre</option>
-              <option value="8" selected>8 cadre</option>
+              <option value="6" selected>6 cadre</option>
+              <option value="8">8 cadre</option>
               <option value="10">10 cadre</option>
             </select>
           </div>
@@ -122,7 +122,7 @@
           <button class="b-cyan" id="genBtn">✨ Generează Scenariu Adaptat</button>
           <button class="b-sub" id="demoBtn">⚡ Adaptează la Tematică</button>
         </div>
-        <label for="scriptBox">Scenariu (fiecare linie/paragraf generează propriul cadru și cuvânt-cheie)</label>
+        <label for="scriptBox">Scenariu (fiecare paragraf devine propriul cadru și cuvânt-cheie)</label>
         <textarea id="scriptBox"></textarea>
         <div class="cards-grid" id="sceneCards"></div>
       </div>
@@ -151,7 +151,7 @@
             <input id="elevenKey" type="password" placeholder="sk_..." />
           </div>
           <div>
-            <label for="voiceId">Voce ElevenLabs standard (ID / Nume)</label>
+            <label for="voiceId">Voce ElevenLabs standard</label>
             <div style="display:flex;gap:6px;">
               <select id="voiceId"><option value="21m00Tcm4TlvDq8ikWAM">Rachel (Standard)</option></select>
               <button type="button" class="b-sub" id="voicesBtn">↻</button>
@@ -192,7 +192,7 @@
           <button class="b-sub" id="stopBtn" disabled>⏹ Stop & Salvează</button>
         </div>
         <a id="dlLink" class="dl" download="tiktok-3d-adaptat.webm">⬇ Descarcă videoclipul creat (.webm)</a>
-        <div class="log" id="logBox">Vocea standard este pregătită și se aplică automat la toate clipurile.</div>
+        <div class="log" id="logBox">Pregătit. Scenele și vocea standard sunt încărcate.</div>
       </div>
     </div>
   </div>
@@ -203,8 +203,41 @@
 
     const POSES = ["explain", "pointLeft", "pointRight", "shock", "run", "hero"];
 
+    const EMBEDDED_SCENES = [
+      {
+        keyword: "0 ȘI 1",
+        script: "Ce naiba e ăla calculator cuantic? În primul rând, hârbu tău de telefon și orice calculator normal din lume funcționează cu biți. În cipul lui sunt miliarde de întrerupătoare microscopice: când trece curentul notează 1, când se oprește notează 0. Dar întrerupătorul ăsta are o mare limită: ori e pornit, ori e oprit, nu amândouă deodată.",
+        prompt: "Stylized 3D CGI vertical scene 9:16, glowing microchip circuit board with millions of tiny switches toggling between 0 and 1, warm studio lighting, clean 3D render style, keyword badge \"0 ȘI 1\"."
+      },
+      {
+        keyword: "CUBIȚI",
+        script: "Calculatorul cuantic nu mai folosește întrerupătoare simple, ci cubiți. Savanții folosesc direct atomi, iar la nivel de atom un cubit nu e blocat doar pe 0 sau doar pe 1. Cât timp se calculează, poate să fie și 0 și 1 în același timp, fără să ia variantele pe rând.",
+        prompt: "Stylized 3D CGI vertical scene 9:16, glowing quantum atom orb floating in dark futuristic space with swirling cyan and magenta energy rings representing both 0 and 1 states simultaneously, keyword badge \"CUBIȚI\"."
+      },
+      {
+        keyword: "3 MINUTE",
+        script: "Uite, să zicem că ai o ușă încuiată și un milion de chei într-o găleată. Un calculator normal le ia pe rând, pe când calculatorul cuantic verifică tot milionul de chei în aceeași secundă. Un calcul la care un calculator normal ar munci 10.000 de ani îl rezolvă în doar trei minute.",
+        prompt: "Stylized 3D CGI vertical scene 9:16, heavy locked door next to a metal bucket overflowing with golden keys and a glowing digital timer showing \"3:00\", dramatic 3D lighting, keyword badge \"3 MINUTE\"."
+      },
+      {
+        keyword: "-273°C",
+        script: "Nu-l ai acasă pentru că arată ca un cazan aurit plin cu țevi atârnat de tavan, iar cubiții sunt extrem de sensibili la căldură sau vibrații. De aceea este ținut într-un congelator extrem la -273 de grade, mai frig decât în spațiu.",
+        prompt: "Stylized 3D CGI vertical scene 9:16, golden chandelier-like quantum cryostat machine hanging from ceiling with copper pipes and frost crystals, icy blue glow, temperature indicator \"-273°C\", keyword badge \"-273°C\"."
+      },
+      {
+        keyword: "TRATAMENTE",
+        script: "Azi stă în laborator, la Google, IBM sau în China, dar pe viitor va schimba lumea. În loc de 15 ani de teste pentru un medicament nou, va testa milioane de combinații în câteva zile și va scoate tratamente mult mai rapid.",
+        prompt: "Stylized 3D CGI vertical scene 9:16, high-tech science laboratory with glowing molecular structures, glass flasks, and a humorous 3D character in disbelief, vibrant colors, keyword badge \"TRATAMENTE\"."
+      },
+      {
+        keyword: "PAROLE SPARTE",
+        script: "Vine și partea periculoasă: pentru că încearcă miliarde de variante simultan, ar putea sparge parole complexe în câteva secunde, de la bănci până la coduri secrete. De aceea se lucrează intens și pe securitate.",
+        prompt: "Stylized 3D CGI vertical scene 9:16, glowing cracked padlock and launch codes in dark cyber-red and cyan tones with subtle missile silhouette in background, dramatic 3D render, keyword badge \"PAROLE SPARTE\"."
+      }
+    ];
+
     const st = {
-      scenes: [], dur: 16, t: 0, playing: false, paused: false,
+      scenes: [], dur: 24, t: 0, playing: false, paused: false,
       lastNow: null, raf: null, actx: null, asrc: null, abuf: null,
       aOff: 0, aStart: 0, rec: null, chunks: [], dest: null, dlUrl: null,
       cutoutImg: null
@@ -227,7 +260,6 @@
       if ($("voicePreset").value === "narrator_calm") {
         return { rate: 1.0, pitch: 1.0, stability: 0.65, similarity: 0.8 };
       }
-      // Profil standard inspirat din ritmul și expresivitatea din clipul atașat
       return { rate: 1.12, pitch: 1.14, stability: 0.36, similarity: 0.82 };
     }
 
@@ -303,22 +335,22 @@
       return Math.abs(h);
     }
 
-    function analyzeSentence(text, idx) {
+    function analyzeSentence(text, idx, customKeyword = "") {
       const h = hashText(text + "_" + idx);
       const s = text.toLowerCase();
 
       let widget = "graph";
       if (/compar|vs|decât|diferenț|între|versus/.test(s)) widget = "compare";
-      else if (/crește|urcă|nivel|procent|%|litr|kg|volum|creșter/.test(s)) widget = "meter";
-      else if (/avarie|greșeal|capcan|pericol|atenție|bloc|problem|risc/.test(s)) widget = "alert";
-      else if (/timp|zi|noapt|seară|rapid|minute|ore|ceas|vitez/.test(s)) widget = "clock";
-      else if (/rețea|creier|hormon|sistem|conect|lanț|proces/.test(s)) widget = "nodes";
+      else if (/crește|urcă|nivel|procent|%|litr|kg|volum|creșter|grad/.test(s)) widget = "meter";
+      else if (/avarie|greșeal|capcan|pericol|atenție|bloc|problem|risc|sparg/.test(s)) widget = "alert";
+      else if (/timp|zi|noapt|seară|rapid|minute|ore|ceas|vitez|ani/.test(s)) widget = "clock";
+      else if (/rețea|creier|hormon|sistem|conect|lanț|proces|atom|cubit/.test(s)) widget = "nodes";
       else widget = ["graph", "compare", "meter", "alert", "clock", "nodes"][h % 6];
 
-      const numMatch = text.match(/\b\d+(?:[.,]\d+)?\s*(?:%|kg|l|ore|zile|ani|lei|euro|x)?\b/i);
+      const numMatch = text.match(/\b\d+(?:[.,]\d+)?\s*(?:%|kg|l|ore|zile|ani|lei|euro|x|minute|°c)?\b/i);
       const stop = new Set(["care", "este", "sunt", "pentru", "dintr", "dintre", "fără", "prin", "peste", "mult", "puțin", "foarte", "doar", "chiar", "atunci", "când", "unde", "cum", "de", "la", "în", "pe", "cu", "și", "sau", "dar", "ca", "un", "o", "te", "ți", "se", "nu", "mai", "tot", "aici", "acolo", "despre", "acest", "această", "astfel"]);
-      const words = text.toUpperCase().replace(/[^A-ZĂÂÎȘȚ0-9\s!]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !stop.has(w.toLowerCase()));
-      const kw = numMatch ? numMatch[0].toUpperCase() : (words.slice(0, 2).join(" ") || "IDEE");
+      const words = text.toUpperCase().replace(/[^A-ZĂÂÎȘȚ0-9°\s!]/g, " ").split(/\s+/).filter((w) => w.length >= 3 && !stop.has(w.toLowerCase()));
+      const kw = customKeyword || (numMatch ? numMatch[0].toUpperCase() : (words.slice(0, 2).join(" ") || "IDEE"));
 
       const palettes = [
         { skyTop: "#141d38", skyBot: "#090d1a", floor: "#1f2b4d", accent: "#00f2ea", hi: "#ff2d55", outfit: "#2563eb" },
@@ -328,13 +360,16 @@
         { skyTop: "#1b1436", skyBot: "#090714", floor: "#2c2154", accent: "#a855f7", hi: "#00f2ea", outfit: "#ec4899" }
       ];
       const pal = palettes[h % palettes.length];
-      const pose = /alerg|rapid|vitez|mișc/.test(s) ? "run" : (/șoc|capcan|avarie|atenție/.test(s) ? "shock" : POSES[h % POSES.length]);
+      const pose = /alerg|rapid|vitez|mișc/.test(s) ? "run" : (/șoc|capcan|avarie|atenție|sparg/.test(s) ? "shock" : POSES[h % POSES.length]);
 
       return { index: idx + 1, text, keyword: kw, widget, pal, pose, seed: (h % 97) / 100 };
     }
 
-    function demoScenes(topic, n) {
+    function buildTopicScenes(topic, n) {
       const top = (topic || "subiectul ales").trim();
+      if (/cuantic|cubit|bit/i.test(top) && n === 6) {
+        return EMBEDDED_SCENES.map((item, i) => analyzeSentence(item.script, i, item.keyword));
+      }
       const templates = [
         `Ce se întâmplă în spate când vorbești despre ${top}?`,
         `La început pare o schimbare mică, dar efectul crește treptat.`,
@@ -353,11 +388,11 @@
     }
 
     async function genScript() {
-      const topic = $("topic").value.trim(), n = parseInt($("scenesNum").value, 10) || 8, key = $("geminiKey").value.trim();
+      const topic = $("topic").value.trim(), n = parseInt($("scenesNum").value, 10) || 6, key = $("geminiKey").value.trim();
       if (!topic) return logMsg("Scrie o tematică mai întâi.");
       if (!key) {
-        setScenes(demoScenes(topic, n));
-        return logMsg("Am adaptat cadrele la tematica ta (vocea standard rămâne activă).");
+        setScenes(buildTopicScenes(topic, n));
+        return logMsg("Am adaptat cadrele la tematica ta.");
       }
       logMsg("Generez scenariu adaptat cu Gemini...");
       try {
@@ -383,7 +418,7 @@
         setScenes(arr.map((text, i) => analyzeSentence(text, i)));
         logMsg(`Scenariu adaptat generat cu ${model}.`);
       } catch (e) {
-        setScenes(demoScenes(topic, n));
+        setScenes(buildTopicScenes(topic, n));
         logMsg(`Fallback adaptat (${e.message}).`);
       }
     }
@@ -398,7 +433,7 @@
 
     function parseBox() {
       const lines = $("scriptBox").value.split(/\n+/).map((l) => l.replace(/^\d+[\).\-\s]+/, "").trim()).filter(Boolean);
-      const arr = lines.length ? lines : demoScenes($("topic").value, parseInt($("scenesNum").value, 10) || 8).map((s) => s.text);
+      const arr = lines.length ? lines : buildTopicScenes($("topic").value, parseInt($("scenesNum").value, 10) || 6).map((s) => s.text);
       st.scenes = arr.map((text, i) => analyzeSentence(text, i));
       renderCards();
     }
@@ -454,7 +489,7 @@
         const fw = Math.max(46, bw * Math.min(1, 0.25 + p * 0.75));
         ctx.fillStyle = hi; rr(bx, by, fw, 42, 21); ctx.fill();
         ctx.fillStyle = "#fff"; ctx.font = "800 24px sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(`DINAMICĂ: ${Math.round((fw / bw) * 100)}%`, w / 2, by - 16);
+        ctx.fillText(`NIVEL: ${Math.round((fw / bw) * 100)}%`, w / 2, by - 16);
       } else if (sc.widget === "alert") {
         const r = 52 + ((t * 50) % 65);
         ctx.strokeStyle = hi; ctx.lineWidth = 5;
@@ -724,7 +759,7 @@
 
     $("genBtn").addEventListener("click", genScript);
     $("demoBtn").addEventListener("click", () => {
-      setScenes(demoScenes($("topic").value, parseInt($("scenesNum").value, 10) || 8));
+      setScenes(buildTopicScenes($("topic").value, parseInt($("scenesNum").value, 10) || 6));
       logMsg("Cadre adaptate la tematică.");
     });
     $("scriptBox").addEventListener("input", () => { parseBox(); rebuildTiming(); renderFrame(st.t); });
@@ -733,7 +768,17 @@
     $("pauseBtn").addEventListener("click", togglePause);
     $("stopBtn").addEventListener("click", () => { endRun(); });
 
-    setScenes(demoScenes($("topic").value, 8));
+    setScenes(EMBEDDED_SCENES.map((item, i) => analyzeSentence(item.script, i, item.keyword)));
+
+    fetch("./scenes.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.scenes?.length) return;
+        const mapped = data.scenes.map((s, i) => analyzeSentence(s.script, i, s.keyword || ""));
+        setScenes(mapped);
+        logMsg(`Încărcate ${mapped.length} scene din scenes.json`);
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
