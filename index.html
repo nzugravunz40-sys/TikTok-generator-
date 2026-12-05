@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Story & Real Backgrounds Generator</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --accent: #ff2d55;
+      --accent2: #00f2ea;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a2f3d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 1050px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 20px;
+    }
+    @media (max-width: 850px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
+    input, textarea, select {
+      width: 100%;
+      background: #10131a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="file"] { padding: 9px; font-size: 0.85rem; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent2); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-mini {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: #202534;
+      color: var(--accent2);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), #ff5e3a);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #232836;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .btn-record {
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      color: #fff;
+      margin-top: 10px;
+    }
+    .scenes-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .scene-item {
+      background: #12151e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+    .scene-item strong { color: var(--accent2); }
+    .scene-item .tag {
+      display: inline-block;
+      background: rgba(0, 242, 234, 0.14);
+      border: 1px solid rgba(0, 242, 234, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      margin-left: 6px;
+      color: #00f2ea;
+    }
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    canvas {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 22px;
+      border: 3px solid #2e3446;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--accent2);
+      text-align: center;
+      min-height: 24px;
+      word-break: break-word;
+      line-height: 1.4;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #10131a;
+      width: 100%;
+    }
+    .status.error {
+      color: #ff6b81;
+      border: 1px solid rgba(255, 45, 85, 0.4);
+    }
+    details {
+      margin-top: 12px;
+      background: #12151e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    summary { cursor: pointer; color: var(--accent2); font-weight: 600; }
+    .hint { color: var(--muted); font-size: 0.76rem; margin-top: 5px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <h1>TikTok Story Generator</h1>
+    <p class="sub">Explicații simple („Cum, De ce, Pentru ce”), poze reale pe fundal și personajul tău în prim-plan.</p>
+
+    <label for="topic">Tematica videoclipului</label>
+    <input id="topic" type="text" placeholder="Ex: Cine a inventat ceasul și cum funcționează" value="Cine a inventat ceasul și cum funcționează" />
+
+    <label for="charUpload">Încarcă poza personajului tău (fundalul alb devine transparent automat)</label>
+    <input id="charUpload" type="file" accept="image/*" onchange="handleCharacterUpload(event)" />
+    <p class="hint">Selectează poza personajului din galerie. Dacă nu încarci una, se folosește varianta desenată implicit.</p>
+
+    <div class="row">
+      <div>
+        <label for="scenesCount">Număr de scene</label>
+        <select id="scenesCount">
+          <option value="5">5 scene (~35-45 sec)</option>
+          <option value="6" selected>6 scene (~45-60 sec)</option>
+          <option value="8">8 scene (~60-75 sec)</option>
+        </select>
+      </div>
+      <div>
+        <label for="voiceProvider">Motor voce (TTS)</label>
+        <select id="voiceProvider" onchange="toggleVoiceFields()">
+          <option value="browser" selected>Browser (Gratuit)</option>
+          <option value="elevenlabs">ElevenLabs (Voce AI)</option>
+          <option value="openai">OpenAI TTS (Voce AI)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="elevenlabsBox" style="display:none;">
+      <label for="elevenKey">ElevenLabs API Key</label>
+      <input id="elevenKey" type="password" placeholder="sk_... / xi-..." />
+      <button type="button" class="btn-mini" onclick="loadElevenVoices()">Încarcă vocile mele ElevenLabs</button>
+      <select id="elevenVoiceSelect" style="display:none; margin-top:8px;" onchange="applySelectedVoice()"></select>
+      <label for="elevenVoiceId">ElevenLabs Voice ID</label>
+      <input id="elevenVoiceId" type="text" placeholder="Voice ID..." />
+    </div>
+
+    <div id="openaiBox" style="display:none;">
+      <label for="openaiTtsKey">OpenAI API Key</label>
+      <input id="openaiTtsKey" type="password" placeholder="sk-..." />
+      <label for="openaiVoice">Voce OpenAI</label>
+      <select id="openaiVoice">
+        <option value="onyx" selected>Onyx</option>
+        <option value="echo">Echo</option>
+        <option value="fable">Fable</option>
+        <option value="ash">Ash</option>
+      </select>
+    </div>
+
+    <details open>
+      <summary>⚙️ Scenarii AI (Google Gemini)</summary>
+      <label for="geminiKey">Cheie Google Gemini API (salvată doar local)</label>
+      <input id="geminiKey" type="password" placeholder="AIzaSy..." />
+      <p class="hint">Cheia rămâne salvată doar în browserul tău.</p>
+    </details>
+
+    <button class="btn btn-primary" onclick="generateScript()">1. Generează Scenariul & Pozele</button>
+    <button class="btn btn-secondary" onclick="playAnimation(false)">2. Pornește Preview cu Voce</button>
+    <button class="btn btn-record" onclick="playAnimation(true)">3. Randează & Descarcă Video (.webm)</button>
+
+    <div class="scenes-list" id="scenesList"></div>
+  </div>
+
+  <div class="card phone-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="status" id="statusText">Pregătit. Încarcă personajul (opțional) și apasă „Generează”.</div>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const statusText = document.getElementById("statusText");
+  const scenesListEl = document.getElementById("scenesList");
+
+  function setStatus(msg, isError = false) {
+    statusText.textContent = msg;
+    statusText.classList.toggle("error", isError);
+  }
+
+  const fields = ["geminiKey", "elevenKey", "elevenVoiceId", "openaiTtsKey", "voiceProvider", "openaiVoice"];
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const saved = localStorage.getItem("tt_" + id);
+    if (saved !== null) el.value = saved;
+    const saveHandler = () => localStorage.setItem("tt_" + id, el.value.trim());
+    el.addEventListener("input", saveHandler);
+    el.addEventListener("change", saveHandler);
+  });
+
+  function toggleVoiceFields() {
+    const prov = document.getElementById("voiceProvider").value;
+    document.getElementById("elevenlabsBox").style.display = prov === "elevenlabs" ? "block" : "none";
+    document.getElementById("openaiBox").style.display = prov === "openai" ? "block" : "none";
+  }
+  toggleVoiceFields();
+
+  // Procesare personaj încărcat de utilizator (elimină fundalul alb)
+  let customCharacterImg = null;
+
+  function processTransparentCharacter(img) {
+    const off = document.createElement("canvas");
+    off.width = img.naturalWidth || img.width;
+    off.height = img.naturalHeight || img.height;
+    const octx = off.getContext("2d");
+    octx.drawImage(img, 0, 0);
+
+    try {
+      const imgData = octx.getImageData(0, 0, off.width, off.height);
+      const d = imgData.data;
+      // Elimină pixelii aproape albi din exterior/fundal
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r > 240 && g > 240 && b > 240) {
+          d[i + 3] = 0;
+        }
+      }
+      octx.putImageData(imgData, 0, 0);
+      const cleanImg = new Image();
+      cleanImg.src = off.toDataURL("image/png");
+      cleanImg.onload = () => {
+        customCharacterImg = cleanImg;
+        if (scenes.length > 0) drawSceneFrame(scenes[0], 0, 0);
+        setStatus("Personajul tău a fost încărcat cu succes!");
+      };
+    } catch (_) {
+      customCharacterImg = img;
+      if (scenes.length > 0) drawSceneFrame(scenes[0], 0, 0);
+    }
+  }
+
+  function handleCharacterUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const dataUrl = ev.target.result;
+      try { localStorage.setItem("tt_custom_char", dataUrl); } catch (_) {}
+      const img = new Image();
+      img.onload = () => processTransparentCharacter(img);
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Reîncarcă personajul salvat anterior dacă există
+  const savedChar = localStorage.getItem("tt_custom_char");
+  if (savedChar) {
+    const img = new Image();
+    img.onload = () => processTransparentCharacter(img);
+    img.src = savedChar;
+  }
+
+  async function loadElevenVoices() {
+    const apiKey = document.getElementById("elevenKey").value.trim();
+    if (!apiKey) {
+      setStatus("Introdu mai întâi ElevenLabs API Key.", true);
+      return;
+    }
+    setStatus("Se încarcă vocile din ElevenLabs...");
+    try {
+      const res = await fetch("https://api.elevenlabs.io/v1/voices", {
+        headers: { "xi-api-key": apiKey }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.detail?.message || `HTTP ${res.status}`);
+      const voices = Array.isArray(data.voices) ? data.voices : [];
+      if (voices.length === 0) {
+        setStatus("Nu s-au găsit voci în cont.", true);
+        return;
+      }
+      const sel = document.getElementById("elevenVoiceSelect");
+      sel.innerHTML = voices.map(v => `<option value="${v.voice_id}">${v.name} (${v.category || "voice"})</option>`).join("");
+      sel.style.display = "block";
+      applySelectedVoice();
+      setStatus(`S-au încărcat ${voices.length} voci din ElevenLabs.`);
+    } catch (err) {
+      setStatus(`Eroare încărcare voci: ${err.message}`, true);
+    }
+  }
+
+  function applySelectedVoice() {
+    const sel = document.getElementById("elevenVoiceSelect");
+    const input = document.getElementById("elevenVoiceId");
+    if (sel && input && sel.value) {
+      input.value = sel.value;
+      localStorage.setItem("tt_elevenVoiceId", sel.value.trim());
+    }
+  }
+
+  let scenes = [];
+  let sceneImages = [];
+  let isPlaying = false;
+  let animFrameId = null;
+
+  // Încarcă o poză reală relevantă pentru cuvântul-cheie al scenei
+  function loadRealPhoto(keyword, index) {
+    return new Promise(resolve => {
+      const cleanKw = encodeURIComponent((keyword || "clock history").trim());
+      // Sursă de fotografii reale fără API key (Flickr/LoremFlickr cu cuvinte cheie reale)
+      const url = `https://loremflickr.com/720/1280/${cleanKw}?lock=${index + 10}`;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      const timer = setTimeout(() => resolve(null), 6000);
+      img.onload = () => {
+        clearTimeout(timer);
+        resolve(img);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  }
+
+  async function preloadAllSceneImages() {
+    setStatus("Se încarcă pozele reale pentru fundalul fiecărei scene...");
+    sceneImages = await Promise.all(
+      scenes.map((s, idx) => loadRealPhoto(s.imageQuery || s.tag || "history", idx))
+    );
+  }
+
+  function buildFallbackScenes(topic, count) {
+    const pool = [
+      {
+        narration: `Astăzi aflăm simplu și pe înțelesul tuturor: ${topic.toLowerCase()}.`,
+        tag: "CE ESTE",
+        imageQuery: "antique,clock,dial"
+      },
+      {
+        narration: "Acum mii de ani, oamenii măsurau timpul doar după umbra soarelui și poziția stelelor pe cer.",
+        tag: "DE CE A APĂRUT",
+        imageQuery: "ancient,sundial,stone"
+      },
+      {
+        narration: "Primele ceasuri mecanice au fost inventate în Europa medievală pentru a anunța orele exacte în orașe.",
+        tag: "CINE L-A INVENTAT",
+        imageQuery: "medieval,clock,tower"
+      },
+      {
+        narration: "Mai târziu, savantul Christiaan Huygens a creat ceasul cu pendul, făcând măsurarea timpului mult mai precisă.",
+        tag: "CUM A EVOLUAT",
+        imageQuery: "pendulum,clock,antique"
+      },
+      {
+        narration: "În interior, roțile dințate și un arc eliberează energia treptat, mișcând limbile secundă cu secundă.",
+        tag: "CUM FUNCȚIONEAZĂ",
+        imageQuery: "watch,gears,mechanism"
+      },
+      {
+        narration: "Astăzi îl folosim ca să ne organizăm munca, călătoriile și fiecare minut din viața de zi cu zi.",
+        tag: "PENTRU CE NE FOLOSEȘTE",
+        imageQuery: "modern,wristwatch,time"
+      }
+    ];
+    return Array.from({ length: count }, (_, i) => pool[i % pool.length]);
+  }
+
+  async function getAvailableGeminiModels(apiKey) {
+    const preferred = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"];
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.models)) {
+        const supported = data.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+          .map(m => m.name.replace(/^models\//, ""))
+          .filter(name => name.includes("flash") || name.includes("gemini"));
+
+        const ordered = [
+          ...preferred.filter(p => supported.includes(p)),
+          ...supported.filter(s => !preferred.includes(s))
+        ];
+        if (ordered.length > 0) return ordered.slice(0, 5);
+      }
+    } catch (_) {}
+    return preferred;
+  }
+
+  async function callGeminiWithFallback(apiKey, prompt) {
+    const models = await getAvailableGeminiModels(apiKey);
+    const errors = [];
+
+    for (const model of models) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.7
+              }
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          errors.push(`${model}: ${data?.error?.message || `HTTP ${res.status}`}`);
+          continue;
+        }
+
+        let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        rawText = rawText.replace(/```json|```/gi, "").trim();
+
+        const startIdx = rawText.indexOf("[");
+        const endIdx = rawText.lastIndexOf("]");
+        if (startIdx !== -1 && endIdx !== -1) {
+          rawText = rawText.slice(startIdx, endIdx + 1);
+        }
+
+        const parsed = JSON.parse(rawText);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        errors.push(`${model}: răspuns JSON gol`);
+      } catch (e) {
+        errors.push(`${model}: ${e.message}`);
+      }
+    }
+    throw new Error(errors.join(" | ") || "Niciun model Gemini disponibil");
+  }
+
+  async function generateScript() {
+    const topic = document.getElementById("topic").value.trim() || "Cine a inventat ceasul și cum funcționează";
+    const count = parseInt(document.getElementById("scenesCount").value, 10);
+    const key = document.getElementById("geminiKey").value.trim();
+
+    setStatus("Se generează scenariul pe tematică...");
+
+    if (!key) {
+      scenes = buildFallbackScenes(topic, count);
+    } else {
+      try {
+        const prompt = `Scrie un scenariu educativ, clar și simplu în limba română, STRICT despre tematica: "${topic}".
+Fără glume inutile și fără să ieși din subiect. Explică pe înțelesul tuturor:
+- Ce este / Cine l-a inventat sau creat
+- Cum funcționează (explicat foarte simplu)
+- De ce a fost creat și pentru ce ne folosește azi
+
+Împarte scenariul în exact ${count} scene scurte.
+Returnează STRICT un JSON array de obiecte cu aceste chei exacte:
+- "narration": explicație simplă, clară și directă în română (14-22 cuvinte per scenă, strict pe tema "${topic}")
+- "tag": titlu scurt al ideii (ex: "CE ESTE", "CINE L-A INVENTAT", "CUM FUNCȚIONEAZĂ", "DE CE", "PENTRU CE")
+- "imageQuery": 2-3 cuvinte cheie în ENGLEZĂ separate prin virgulă pentru a găsi o fotografie reală exactă pentru această scenă (ex: "antique,clock,mechanism" sau "inventor,portrait,vintage")`;
+
+        scenes = await callGeminiWithFallback(key, prompt);
+      } catch (err) {
+        console.error(err);
+        scenes = buildFallbackScenes(topic, count);
+        setStatus(`Eroare Gemini (${err.message}) – s-a încărcat varianta Demo.`, true);
+      }
+    }
+
+    renderScenesUI();
+    await preloadAllSceneImages();
+    drawSceneFrame(scenes[0], 0, 0, 0);
+    setStatus(`Gata! ${scenes.length} scene + poze reale încărcate.`);
+  }
+
+  function renderScenesUI() {
+    scenesListEl.innerHTML = scenes.map((s, i) => `
+      <div class="scene-item">
+        <strong>Scena ${i + 1}</strong>
+        ${s.tag ? `<span class="tag">${s.tag}</span>` : ""}
+        <p style="margin-top:6px;">${s.narration}</p>
+        <p style="margin-top:4px; font-size:0.75rem; color:#9ca3af;">Poză fundal: ${s.imageQuery || "-"}</p>
+      </div>
+    `).join("");
+  }
+
+  async function fetchRealisticAudioBlob(text) {
+    const prov = document.getElementById("voiceProvider").value;
+    if (prov === "elevenlabs") {
+      const apiKey = document.getElementById("elevenKey").value.trim();
+      const voiceId = document.getElementById("elevenVoiceId").value.trim();
+      if (!apiKey || !voiceId) throw new Error("Completează ElevenLabs API Key și Voice ID.");
+
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+        method: "POST",
+        headers: {
+          "xi-api-key": apiKey,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.35 }
+        })
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        throw new Error(`ElevenLabs (${res.status}): ${errBody.slice(0, 120)}`);
+      }
+      return await res.blob();
+    }
+
+    if (prov === "openai") {
+      const apiKey = document.getElementById("openaiTtsKey").value.trim();
+      const voice = document.getElementById("openaiVoice").value;
+      if (!apiKey) throw new Error("Completează OpenAI API Key.");
+
+      const res = await fetch("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini-tts",
+          voice,
+          input: text,
+          instructions: "Vorbește în română clar, cald, prietenos și expresiv, explicând simplu și captivant."
+        })
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        throw new Error(`OpenAI (${res.status}): ${errBody.slice(0, 120)}`);
+      }
+      return await res.blob();
+    }
+
+    return null;
+  }
+
+  // Desenează personajul inspirat din 5574.jpg dacă nu a fost încărcată poza
+  function drawDefaultFlintstoneStyleCharacter(ctx, cx, cy, timeSec) {
+    const bounce = Math.abs(Math.sin(timeSec * 5.5)) * 10;
+    const tilt = Math.sin(timeSec * 3.5) * 0.03;
+
+    ctx.save();
+    ctx.translate(cx, cy - bounce);
+    ctx.rotate(tilt);
+
+    // Tunică portocalie cu pete negre (stil preistoric)
+    ctx.fillStyle = "#f97316";
+    ctx.strokeStyle = "#9a3412";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-75, -20);
+    ctx.lineTo(75, -20);
+    ctx.lineTo(92, 165);
+    ctx.lineTo(55, 145);
+    ctx.lineTo(25, 170);
+    ctx.lineTo(0, 145);
+    ctx.lineTo(-28, 170);
+    ctx.lineTo(-58, 145);
+    ctx.lineTo(-90, 165);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Pete negre pe tunică
+    ctx.fillStyle = "#11131a";
+    [[-35, 35], [30, 55], [-20, 105], [35, 115]].forEach(([px, py]) => {
+      ctx.beginPath();
+      ctx.moveTo(px, py - 14);
+      ctx.lineTo(px + 14, py + 12);
+      ctx.lineTo(px - 14, py + 12);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Cravată albastră
+    ctx.fillStyle = "#0ea5e9";
+    ctx.strokeStyle = "#0369a1";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-68, -22);
+    ctx.lineTo(0, 14);
+    ctx.lineTo(68, -22);
+    ctx.lineTo(58, -4);
+    ctx.lineTo(0, 28);
+    ctx.lineTo(-58, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-14, 24);
+    ctx.lineTo(14, 24);
+    ctx.lineTo(24, 115);
+    ctx.lineTo(0, 98);
+    ctx.lineTo(-24, 115);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cap și barbă
+    ctx.fillStyle = "#f4b183";
+    ctx.strokeStyle = "#8c4a27";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.ellipse(0, -95, 62, 76, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Zonă barbă/gură
+    ctx.fillStyle = "#b8864b";
+    ctx.beginPath();
+    ctx.ellipse(6, -66, 48, 38, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Nas mare
+    ctx.fillStyle = "#f4b183";
+    ctx.beginPath();
+    ctx.ellipse(42, -104, 28, 18, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Păr negru
+    ctx.fillStyle = "#11131a";
+    ctx.beginPath();
+    ctx.ellipse(-6, -162, 62, 22, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ochi
+    [-8, 22].forEach(ex => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(ex, -128, 12, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#11131a";
+      ctx.beginPath();
+      ctx.arc(ex + 3, -128, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  }
+
+  function drawSceneFrame(scene, timeSec, activeWordIndex, sceneIndex = 0) {
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.save();
+
+    // 1. Fundal cu poză reală + mișcare lentă (Ken Burns zoom)
+    const bgImg = sceneImages[sceneIndex];
+    if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+      const zoom = 1.04 + Math.sin(timeSec * 0.8) * 0.04;
+      const imgRatio = bgImg.naturalWidth / bgImg.naturalHeight;
+      const canvasRatio = W / H;
+      let drawW, drawH;
+      if (imgRatio > canvasRatio) {
+        drawH = H * zoom;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = W * zoom;
+        drawH = drawW / imgRatio;
+      }
+      const offsetX = (W - drawW) / 2 + Math.cos(timeSec * 0.6) * 14;
+      const offsetY = (H - drawH) / 2;
+      ctx.drawImage(bgImg, offsetX, offsetY, drawW, drawH);
+
+      // Strat ușor de contrast jos/sus ca să fie lizibil textul și să iasă în evidență personajul
+      const overlay = ctx.createLinearGradient(0, 0, 0, H);
+      overlay.addColorStop(0, "rgba(10, 12, 18, 0.45)");
+      overlay.addColorStop(0.45, "rgba(10, 12, 18, 0.15)");
+      overlay.addColorStop(1, "rgba(10, 12, 18, 0.82)");
+      ctx.fillStyle = overlay;
+      ctx.fillRect(0, 0, W, H);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#141824");
+      grad.addColorStop(1, "#262d42");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 2. Titlu scurt al etapei sus (ex: CE ESTE / CUM FUNCȚIONEAZĂ)
+    if (scene.tag) {
+      drawTopicBadge(scene.tag, W / 2, 85);
+    }
+
+    // 3. Personajul tău în prim-plan (stânga jos, ca un prezentator)
+    const charX = W * 0.24;
+    const charY = H * 0.63;
+    if (customCharacterImg) {
+      const bounce = Math.abs(Math.sin(timeSec * 5.5)) * 10;
+      const tilt = Math.sin(timeSec * 3.5) * 0.03;
+      const targetH = 430;
+      const ratio = customCharacterImg.width / customCharacterImg.height;
+      const targetW = targetH * ratio;
+
+      ctx.save();
+      ctx.translate(charX, charY - bounce);
+      ctx.rotate(tilt);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+      ctx.shadowBlur = 18;
+      ctx.drawImage(customCharacterImg, -targetW / 2, -targetH / 2, targetW, targetH);
+      ctx.restore();
+    } else {
+      drawDefaultFlintstoneStyleCharacter(ctx, charX, charY + 20, timeSec);
+    }
+
+    // 4. Subtitrări clare jos
+    drawSubtitles(scene.narration, activeWordIndex, W, H * 0.78);
+
+    ctx.restore();
+  }
+
+  function drawTopicBadge(tagText, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.font = "900 26px sans-serif";
+    const padX = 24;
+    const textW = ctx.measureText(tagText).width;
+    const boxW = textW + padX * 2;
+    const boxH = 46;
+
+    ctx.fillStyle = "rgba(15, 17, 23, 0.85)";
+    ctx.strokeStyle = "#00f2ea";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#00f2ea";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tagText, 0, 2);
+    ctx.restore();
+  }
+
+  function drawSubtitles(text, activeIndex, W, startY) {
+    const words = text.split(/\s+/);
+    const maxWidth = W - 80;
+    ctx.font = "900 42px sans-serif";
+    ctx.textAlign = "center";
+
+    let lines = [];
+    let currentLine = [];
+    let currentWidth = 0;
+
+    words.forEach((word, idx) => {
+      const wWidth = ctx.measureText(word + " ").width;
+      if (currentWidth + wWidth > maxWidth && currentLine.length > 0) {
+        lines.push(currentLine);
+        currentLine = [{ word, idx }];
+        currentWidth = wWidth;
+      } else {
+        currentLine.push({ word, idx });
+        currentWidth += wWidth;
+      }
+    });
+    if (currentLine.length > 0) lines.push(currentLine);
+
+    lines.forEach((line, lineIdx) => {
+      const lineText = line.map(i => i.word).join(" ");
+      const totalLineW = ctx.measureText(lineText).width;
+      let cursorX = (W - totalLineW) / 2;
+      const y = startY + lineIdx * 54;
+
+      line.forEach(item => {
+        const isActive = item.idx === activeIndex;
+        const wordW = ctx.measureText(item.word).width;
+        const spaceW = ctx.measureText(" ").width;
+
+        if (isActive) {
+          ctx.fillStyle = "#ff2d55";
+          ctx.beginPath();
+          ctx.roundRect(cursorX - 8, y - 35, wordW + 16, 46, 10);
+          ctx.fill();
+        }
+
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = "#000000";
+        ctx.strokeText(item.word, cursorX + wordW / 2, y);
+
+        ctx.fillStyle = isActive ? "#ffe600" : "#ffffff";
+        ctx.fillText(item.word, cursorX + wordW / 2, y);
+
+        cursorX += wordW + spaceW;
+      });
+    });
+  }
+
+  async function playAnimation(recordVideo) {
+    if (scenes.length === 0) await generateScript();
+    if (isPlaying) {
+      window.speechSynthesis.cancel();
+      cancelAnimationFrame(animFrameId);
+    }
+
+    isPlaying = true;
+    const prov = document.getElementById("voiceProvider").value;
+
+    let audioBlobs = [];
+    if (prov !== "browser") {
+      try {
+        setStatus("Se generează vocea AI pentru scene...");
+        for (let i = 0; i < scenes.length; i++) {
+          setStatus(`Voce AI: scena ${i + 1} / ${scenes.length}...`);
+          audioBlobs.push(await fetchRealisticAudioBlob(scenes[i].narration));
+        }
+      } catch (err) {
+        setStatus(err.message, true);
+        isPlaying = false;
+        return;
+      }
+    }
+
+    let recorder = null;
+    let recordedChunks = [];
+    let audioCtx = null;
+    let destNode = null;
+
+    if (recordVideo) {
+      const canvasStream = canvas.captureStream(30);
+      let combinedTracks = [...canvasStream.getVideoTracks()];
+
+      if (prov !== "browser") {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        destNode = audioCtx.createMediaStreamDestination();
+        combinedTracks.push(...destNode.stream.getAudioTracks());
+      }
+
+      const finalStream = new MediaStream(combinedTracks);
+      recorder = new MediaRecorder(finalStream);
+      recorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: recorder.mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "tiktok-explicativ.webm";
+        a.click();
+        if (audioCtx) audioCtx.close();
+        setStatus("Video descărcat!");
+      };
+      recorder.start();
+    }
+
+    const startTime = performance.now();
+
+    for (let i = 0; i < scenes.length; i++) {
+      setStatus(`${recordVideo ? "Înregistrare" : "Preview"} – scena ${i + 1}/${scenes.length}`);
+      await playSingleScene(scenes[i], i, audioBlobs[i] || null, startTime, audioCtx, destNode);
+    }
+
+    isPlaying = false;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+    } else {
+      if (audioCtx) audioCtx.close();
+      setStatus("Redare finalizată!");
+    }
+  }
+
+  function playSingleScene(scene, sceneIdx, audioBlob, globalStart, audioCtx, destNode) {
+    return new Promise(resolve => {
+      const words = scene.narration.split(/\s+/);
+      let finished = false;
+      const sceneStart = performance.now();
+
+      if (audioBlob) {
+        const url = URL.createObjectURL(audioBlob);
+        const audio = new Audio(url);
+        audio.crossOrigin = "anonymous";
+
+        if (audioCtx && destNode) {
+          const src = audioCtx.createMediaElementSource(audio);
+          src.connect(audioCtx.destination);
+          src.connect(destNode);
+        }
+
+        let durationMs = words.length * 340;
+        audio.addEventListener("loadedmetadata", () => {
+          if (audio.duration && isFinite(audio.duration)) {
+            durationMs = audio.duration * 1000;
+          }
+        });
+
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          if (!finished) {
+            finished = true;
+            resolve();
+          }
+        };
+
+        audio.play().catch(err => {
+          setStatus("Eroare redare audio: " + err.message, true);
+        });
+
+        function loopAudio() {
+          if (finished) return;
+          const now = performance.now();
+          const elapsedScene = now - sceneStart;
+          const elapsedGlobal = (now - globalStart) / 1000;
+          const total = (audio.duration && isFinite(audio.duration)) ? audio.duration * 1000 : durationMs;
+          const progress = Math.min(elapsedScene / Math.max(total, 500), 0.99);
+          const wordIdx = Math.min(words.length - 1, Math.floor(progress * words.length));
+
+          drawSceneFrame(scene, elapsedGlobal, wordIdx, sceneIdx);
+          animFrameId = requestAnimationFrame(loopAudio);
+        }
+        loopAudio();
+      } else {
+        const estimatedDurationMs = words.length * 350;
+        const utter = new SpeechSynthesisUtterance(scene.narration);
+        utter.lang = "ro-RO";
+        utter.rate = 1.12;
+        utter.onend = () => {
+          if (!finished) {
+            finished = true;
+            resolve();
+          }
+        };
+        window.speechSynthesis.speak(utter);
+
+        function loopSpeech() {
+          if (finished) return;
+          const now = performance.now();
+          const elapsedScene = now - sceneStart;
+          const elapsedGlobal = (now - globalStart) / 1000;
+          const progress = Math.min(elapsedScene / estimatedDurationMs, 0.99);
+          const wordIdx = Math.floor(progress * words.length);
+
+          drawSceneFrame(scene, elapsedGlobal, wordIdx, sceneIdx);
+
+          if (elapsedScene > estimatedDurationMs + 1000) {
+            finished = true;
+            resolve();
+            return;
+          }
+          animFrameId = requestAnimationFrame(loopSpeech);
+        }
+        loopSpeech();
+      }
+    });
+  }
+
+  generateScript();
+</script>
+</body>
+</html>
