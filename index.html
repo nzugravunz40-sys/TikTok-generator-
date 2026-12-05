@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok 3D Story Generator</title>
+  <style>
+    :root {
+      --bg: #090b10; --card: #121622; --card2: #181d2d;
+      --a1: #ff2d55; --a2: #00f2ea; --a3: #ffb703;
+      --txt: #f5f7fb; --mut: #9aa4b8; --bdr: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes popIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(255,45,85,0.15), transparent 36%),
+                  radial-gradient(circle at 85% 18%, rgba(0,242,234,0.14), transparent 38%), var(--bg);
+      color: var(--txt); min-height: 100vh; padding: 16px 14px 44px; display: flex; flex-direction: column; align-items: center;
+    }
+    .top {
+      width: 100%; max-width: 1080px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: rgba(18,22,34,0.85); border: 1px solid var(--bdr); border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; animation: popIn .35s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; color: #090b10;
+      background: linear-gradient(135deg, var(--a1), var(--a2)); animation: floatY 3s ease-in-out infinite;
+    }
+    h1 { font-size: 1.15rem; background: linear-gradient(90deg, #fff, var(--a2), var(--a1)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .pill { font-size: 0.78rem; color: var(--a2); background: var(--card2); border: 1px solid var(--bdr); padding: 6px 11px; border-radius: 999px; }
+    .grid { width: 100%; max-width: 1080px; display: grid; grid-template-columns: 1fr 370px; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(18,22,34,0.88); border: 1px solid var(--bdr); border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      transition: transform .2s ease, border-color .2s ease; animation: popIn .4s ease;
+    }
+    .card:hover { border-color: rgba(0,242,234,0.28); transform: translateY(-1px); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .row2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.8rem; color: var(--mut); margin: 10px 0 5px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; background: #0b0e17; border: 1px solid var(--bdr); color: var(--txt); border-radius: 11px; padding: 10px 12px; font-size: 0.9rem; outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--a2); box-shadow: 0 0 0 3px rgba(0,242,234,0.14); }
+    textarea { min-height: 130px; resize: vertical; line-height: 1.4; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: none; border-radius: 11px; padding: 10px 14px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .b-main { background: linear-gradient(135deg, var(--a1), #ff6b3d); color: #fff; flex: 1; }
+    .b-cyan { background: linear-gradient(135deg, var(--a2), #38bdf8); color: #071018; }
+    .b-pause { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #191002; }
+    .b-play { background: linear-gradient(135deg, #22c55e, #10b981); color: #06130b; }
+    .b-sub { background: var(--card2); color: var(--txt); border: 1px solid var(--bdr); }
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: 580px; border-radius: 20px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.14); background: #05070c; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .pause-tag {
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+      background: rgba(9,11,16,0.45); pointer-events: none;
+    }
+    .pause-tag.show { display: flex; }
+    .pause-tag span { background: #fbbf24; color: #150e02; padding: 9px 16px; border-radius: 999px; font-weight: 900; font-size: 0.85rem; }
+    .bar { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--a2), var(--a1)); transition: width .12s linear; }
+    .meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--mut); margin-top: 6px; }
+    .log { margin-top: 10px; font-size: 0.8rem; color: var(--mut); background: #0b0e16; border: 1px solid var(--bdr); border-radius: 11px; padding: 9px 11px; }
+    a.dl { display: none; margin-top: 10px; text-align: center; text-decoration: none; padding: 10px; border-radius: 11px; background: rgba(34,197,94,0.16); border: 1px solid rgba(34,197,94,0.4); color: #86efac; font-weight: 700; font-size: 0.85rem; }
+    a.dl.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">3D</div>
+      <div>
+        <h1>TikTok 3D Story Generator</h1>
+        <div style="font-size:0.78rem;color:var(--mut);">Personaj 3D • Fundal contextual animat • Subtitrări scurte • Play / Pauză</div>
+      </div>
+    </div>
+    <div class="pill" id="statusPill">Gata</div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <strong>1. Tematică & Scenariu</strong>
+        <label for="topic">Tematica videoclipului</label>
+        <input id="topic" type="text" value="De ce te îngrași de la gustările de seară?" />
+        <div class="row2">
+          <div>
+            <label for="scenesNum">Număr secvențe</label>
+            <select id="scenesNum">
+              <option value="5">5 secvențe</option>
+              <option value="7" selected>7 secvențe</option>
+              <option value="9">9 secvențe</option>
+            </select>
+          </div>
+          <div>
+            <label for="charTheme">Stil personaj 3D</label>
+            <select id="charTheme">
+              <option value="comic3d" selected>3D Expresiv (Roșu/Cyan)</option>
+              <option value="cyber3d">3D Neon (Albastru/Roz)</option>
+              <option value="gold3d">3D Studio (Cobalt/Auriu)</option>
+            </select>
+          </div>
+        </div>
+        <label for="customImg">Personaj propriu (opțional, cu randare 3D)</label>
+        <input id="customImg" type="file" accept="image/*" />
+        <div class="btns">
+          <button class="b-cyan" id="genBtn">✨ Generează Scenariu</button>
+          <button class="b-sub" id="demoBtn">⚡ Demo rapid</button>
+        </div>
+        <label for="scriptBox">Scenariu (o idee / replică per paragraf)</label>
+        <textarea id="scriptBox"></textarea>
+      </div>
+
+      <div class="card">
+        <strong>2. Voce & Chei API</strong>
+        <div class="row2">
+          <div>
+            <label for="geminiKey">Gemini API Key</label>
+            <input id="geminiKey" type="password" placeholder="AIza..." />
+          </div>
+          <div>
+            <label for="elevenKey">ElevenLabs API Key</label>
+            <input id="elevenKey" type="password" placeholder="sk_..." />
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="voiceSrc">Motor voce</label>
+            <select id="voiceSrc">
+              <option value="elevenlabs" selected>ElevenLabs</option>
+              <option value="browser">Voce Browser</option>
+            </select>
+          </div>
+          <div>
+            <label for="voiceId">Voce ElevenLabs</label>
+            <div style="display:flex;gap:6px;">
+              <select id="voiceId"><option value="21m00Tcm4TlvDq8ikWAM">Rachel (Default)</option></select>
+              <button type="button" class="b-sub" id="voicesBtn">↻</button>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label for="wpf">Cuvinte / cadru subtitrare</label>
+            <select id="wpf">
+              <option value="2">2 cuvinte</option>
+              <option value="3" selected>3 cuvinte</option>
+              <option value="4">4 cuvinte</option>
+            </select>
+          </div>
+          <div>
+            <label for="expMode">Export video</label>
+            <select id="expMode">
+              <option value="webm" selected>WebM (MediaRecorder)</option>
+              <option value="none">Doar redare live</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <strong>3. Previzualizare & Control</strong>
+        <div class="stage" style="margin-top:10px;">
+          <canvas id="cv" width="720" height="1280"></canvas>
+          <div class="pause-tag" id="pauseTag"><span>⏸ PAUZĂ</span></div>
+        </div>
+        <div class="bar"><div id="prog"></div></div>
+        <div class="meta">
+          <span id="timeTxt">00:00 / 00:00</span>
+          <span id="sceneTxt">Secvența 1</span>
+        </div>
+        <div class="btns">
+          <button class="b-main" id="startBtn">🎬 Generează & Pornește</button>
+          <button class="b-pause" id="pauseBtn" disabled>⏸ Pauză</button>
+          <button class="b-sub" id="stopBtn" disabled>⏹ Stop</button>
+        </div>
+        <a id="dlLink" class="dl" download="tiktok-3d.webm">⬇ Descarcă videoclipul (.webm)</a>
+        <div class="log" id="logBox">Gata. Apasă Generează & Pornește sau folosește Pauză / Play.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const cv = $("cv"), ctx = cv.getContext("2d");
+
+    const st = {
+      scenes: [], frames: [], dur: 10, t: 0, playing: false, paused: false,
+      lastNow: null, raf: null, actx: null, asrc: null, abuf: null,
+      aOff: 0, aStart: 0, rec: null, chunks: [], dest: null, userImg: null,
+      dots: Array.from({ length: 24 }, (_, i) => ({ x: (i * 89) % 720, y: (i * 151) % 1280, r: 3 + (i % 5), sp: 0.5 + (i % 4) * 0.25 }))
+    };
+
+    ["geminiKey", "elevenKey", "voiceSrc", "voiceId"].forEach((k) => {
+      const v = localStorage.getItem("tt3d_" + k);
+      if (v && $(k)) $(k).value = v;
+      $(k)?.addEventListener("input", () => localStorage.setItem("tt3d_" + k, $(k).value));
+      $(k)?.addEventListener("change", () => localStorage.setItem("tt3d_" + k, $(k).value));
+    });
+
+    $("customImg").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { const img = new Image(); img.onload = () => { st.userImg = img; renderFrame(st.t); }; img.src = r.result; };
+      r.readAsDataURL(f);
+    });
+
+    function logMsg(m) { $("logBox").textContent = m; $("statusPill").textContent = m.slice(0, 28); }
+
+    function themeFor(txt, i) {
+      const s = txt.toLowerCase();
+      if (s.includes("vs") || s.includes("compar") || s.includes("decât")) return "versus";
+      if (s.includes("crește") || s.includes("urcă") || s.includes("nivel")) return "meter";
+      if (s.includes("creier") || s.includes("hormon") || s.includes("semnal")) return "network";
+      if (s.includes("timp") || s.includes("seară") || s.includes("noapte")) return "timer";
+      return ["versus", "meter", "network", "timer", "alert"][i % 5];
+    }
+
+    function demoScenes(topic, n) {
+      const top = (topic || "subiectul ăsta").trim();
+      const base = [
+        `Aici e adevărul simplu despre ${top} pe care nimeni nu ți-l explică clar.`,
+        `La început pare banal, dar în spate pornește o reacție în lanț în corp.`,
+        `Compară o singură porție cu ce se adună peste o săptămână întreagă.`,
+        `Creierul primește semnale amestecate și ridică nivelul hormonilor de alertă.`,
+        `Seara târziu organismul tinde să stocheze mai mult în loc să consume rapid.`,
+        `Capcana e că efectul nu se vede pe loc, ci se adună treptat.`,
+        `Schimbi un singur obicei concret și balanța începe să lucreze pentru tine.`,
+        `Când înțelegi mecanismul, nu mai ghicești la întâmplare ce funcționează.`,
+        `Salvează clipul ca să ai clar de ce și cum se întâmplă asta.`
+      ];
+      return base.slice(0, n).map((text, i) => ({ index: i + 1, theme: themeFor(text, i), text }));
+    }
+
+    async function genScript() {
+      const topic = $("topic").value.trim(), n = parseInt($("scenesNum").value, 10) || 7, key = $("geminiKey").value.trim();
+      if (!topic) return logMsg("Scrie o tematică mai întâi.");
+      if (!key) { setScenes(demoScenes(topic, n)); return logMsg("Scenariu Demo generat (fără cheie Gemini)."); }
+      logMsg("Generez scenariul cu Gemini...");
+      try {
+        let model = "gemini-2.5-flash";
+        try {
+          const lr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          if (lr.ok) {
+            const ld = await lr.json();
+            const m = (ld.models || []).find((x) => (x.supportedGenerationMethods || []).includes("generateContent") && /gemini-(2\.5|2\.0|1\.5)-flash/.test(x.name));
+            if (m) model = m.name.replace(/^models\//, "");
+          }
+        } catch (_) {}
+        const prompt = `Scrie un scenariu scurt de TikTok în română despre: "${topic}". Împarte în exact ${n} idei scurte, directe, colocviale, explicând cum, de ce și pentru ce. Returnează DOAR un JSON array de string-uri.`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.85 } })
+        });
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const match = raw.match(/\[[\s\S]*\]/);
+        if (!match) throw new Error("Format invalid");
+        const arr = JSON.parse(match[0]).map((x) => String(x).trim()).filter(Boolean).slice(0, n);
+        setScenes(arr.map((text, i) => ({ index: i + 1, theme: themeFor(text, i), text })));
+        logMsg(`Scenariu generat cu ${model}.`);
+      } catch (e) {
+        setScenes(demoScenes(topic, n));
+        logMsg(`Fallback Demo (${e.message}).`);
+      }
+    }
+
+    function setScenes(list) {
+      st.scenes = list;
+      $("scriptBox").value = list.map((s) => s.text).join("\n\n");
+      buildFrames();
+      renderFrame(0);
+    }
+
+    function parseBox() {
+      const lines = $("scriptBox").value.split(/\n+/).map((l) => l.replace(/^\d+[\).\-\s]+/, "").trim()).filter(Boolean);
+      const arr = lines.length ? lines : demoScenes($("topic").value, parseInt($("scenesNum").value, 10) || 7).map((s) => s.text);
+      st.scenes = arr.map((text, i) => ({ index: i + 1, theme: themeFor(text, i), text }));
+    }
+
+    function buildFrames(exactDur = null) {
+      const wpf = parseInt($("wpf").value, 10) || 3;
+      const weights = st.scenes.map((s) => Math.max(2.5, s.text.split(/\s+/).length * 0.35));
+      const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+      const scale = exactDur && exactDur > 0 ? exactDur / sumW : 1;
+      let cur = 0;
+      const frames = [];
+      st.scenes.forEach((sc, i) => {
+        sc.start = cur; sc.end = cur + weights[i] * scale;
+        const words = sc.text.split(/\s+/).filter(Boolean);
+        const chunks = [];
+        for (let k = 0; k < words.length; k += wpf) chunks.push(words.slice(k, k + wpf));
+        const dChunk = (sc.end - sc.start) / (chunks.length || 1);
+        chunks.forEach((ch, idx) => {
+          frames.push({ start: sc.start + idx * dChunk, end: sc.start + (idx + 1) * dChunk, words: ch, theme: sc.theme, scene: sc });
+        });
+        cur = sc.end;
+      });
+      st.frames = frames;
+      st.dur = cur || 10;
+      updateBar();
+    }
+
+    function rr(x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+    }
+
+    function drawBg(theme, t, p) {
+      const w = cv.width, h = cv.height;
+      const cols = { versus: ["#150d26", "#ff2d55"], meter: ["#081c24", "#00f2ea"], network: ["#120c29", "#8b5cf6"], timer: ["#241108", "#f59e0b"], alert: ["#260911", "#ff2d55"] };
+      const [c0, ac] = cols[theme] || cols.versus;
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, c0); g.addColorStop(1, "#07090f");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath(); ctx.moveTo(w / 2 + i * 35, h * 0.62);
+        ctx.lineTo(w / 2 + i * 160 + Math.sin(t * 1.5 + i) * 14, h); ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.textAlign = "center";
+      if (theme === "versus") {
+        ctx.fillStyle = "rgba(15,19,32,0.85)"; rr(w / 2 - 160, 175, 320, 88, 20); ctx.fill();
+        ctx.strokeStyle = ac; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#00f2ea"; ctx.font = "900 34px sans-serif"; ctx.fillText("A", w / 2 - 95, 230);
+        ctx.fillStyle = "#ffb703"; ctx.font = "900 26px sans-serif"; ctx.fillText("VS", w / 2, 228);
+        ctx.fillStyle = "#ff2d55"; ctx.font = "900 34px sans-serif"; ctx.fillText("B", w / 2 + 95, 230);
+      } else if (theme === "meter") {
+        const bw = 460, bx = (w - bw) / 2, by = 200;
+        ctx.fillStyle = "rgba(255,255,255,0.1)"; rr(bx, by, bw, 38, 19); ctx.fill();
+        const fw = Math.max(38, bw * Math.min(1, 0.25 + p * 0.75));
+        ctx.fillStyle = "#00f2ea"; rr(bx, by, fw, 38, 19); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "800 22px sans-serif"; ctx.fillText(`NIVEL: ${Math.round((fw / bw) * 100)}%`, w / 2, by - 14);
+      } else if (theme === "network") {
+        const pts = [[170, 200], [360, 165], [550, 205], [250, 310], [470, 310]];
+        ctx.strokeStyle = "rgba(0,242,234,0.35)"; ctx.lineWidth = 3;
+        pts.forEach(([x1, y1], idx) => pts.slice(idx + 1).forEach(([x2, y2]) => {
+          ctx.beginPath(); ctx.moveTo(x1, y1 + Math.sin(t * 3 + idx) * 8); ctx.lineTo(x2, y2); ctx.stroke();
+        }));
+        pts.forEach(([x, y], idx) => {
+          ctx.beginPath(); ctx.arc(x, y + Math.sin(t * 3 + idx) * 8, 18, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 ? "#ff2d55" : "#00f2ea"; ctx.fill();
+        });
+      } else if (theme === "timer") {
+        ctx.beginPath(); ctx.arc(w / 2, 225, 64, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15,23,42,0.85)"; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = "#ffb703"; ctx.stroke();
+        const ang = -Math.PI / 2 + t * 3.5;
+        ctx.beginPath(); ctx.moveTo(w / 2, 225); ctx.lineTo(w / 2 + Math.cos(ang) * 50, 225 + Math.sin(ang) * 50);
+        ctx.strokeStyle = "#ff2d55"; ctx.stroke();
+      }
+      ctx.restore();
+
+      st.dots.forEach((d) => {
+        ctx.beginPath(); ctx.arc(d.x, (d.y + t * 45 * d.sp) % h, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.13)"; ctx.fill();
+      });
+    }
+
+    function drawChar(t, talking) {
+      const cx = cv.width / 2, cy = cv.height * 0.62 + Math.sin(t * 3.4) * 10;
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, cv.height * 0.77, 120, 22, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fill();
+
+      if (st.userImg) {
+        ctx.translate(cx, cy - 25); ctx.rotate(Math.sin(t * 2.5) * 0.04);
+        const sc = Math.min(320 / st.userImg.width, 390 / st.userImg.height);
+        const dw = st.userImg.width * sc, dh = st.userImg.height * sc;
+        ctx.shadowColor = "rgba(0,242,234,0.35)"; ctx.shadowBlur = 24;
+        ctx.drawImage(st.userImg, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore(); return;
+      }
+
+      const pal = {
+        comic3d: ["#ff8fa3", "#ff2d55", "#7c0d25", "#00f2ea"],
+        cyber3d: ["#90e0ef", "#00b4d8", "#073b66", "#ff2d55"],
+        gold3d: ["#93c5fd", "#2563eb", "#172554", "#fbbf24"]
+      }[$("charTheme").value] || ["#ff8fa3", "#ff2d55", "#7c0d25", "#00f2ea"];
+
+      ctx.translate(cx, cy); ctx.rotate(Math.sin(t * 2.5) * 0.035);
+      const wave = Math.sin(t * (talking ? 10 : 3.5)) * 0.3;
+
+      ctx.save(); ctx.translate(-95, 10); ctx.rotate(-0.45 + wave);
+      ctx.fillStyle = pal[1]; rr(-16, 0, 32, 95, 16); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 102, 19, 0, Math.PI * 2); ctx.fillStyle = "#ffe0bd"; ctx.fill(); ctx.restore();
+
+      ctx.save(); ctx.translate(95, 10); ctx.rotate(0.45 - wave * 0.8);
+      ctx.fillStyle = pal[1]; rr(-16, 0, 32, 95, 16); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 102, 19, 0, Math.PI * 2); ctx.fillStyle = "#ffe0bd"; ctx.fill(); ctx.restore();
+
+      const tg = ctx.createLinearGradient(-90, -10, 90, 120);
+      tg.addColorStop(0, pal[0]); tg.addColorStop(0.4, pal[1]); tg.addColorStop(1, pal[2]);
+      ctx.fillStyle = tg; rr(-88, -10, 176, 135, 48); ctx.fill();
+      ctx.strokeStyle = pal[3]; ctx.lineWidth = 3; ctx.stroke();
+
+      const hy = -100 + Math.sin(t * 5) * 4;
+      const hg = ctx.createRadialGradient(-28, hy - 30, 12, 0, hy, 95);
+      hg.addColorStop(0, "#fff0dc"); hg.addColorStop(0.6, "#f6c28b"); hg.addColorStop(1, "#a86b38");
+      ctx.beginPath(); ctx.arc(0, hy, 86, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill();
+
+      [-30, 30].forEach((ex, idx) => {
+        ctx.beginPath(); ctx.arc(ex, hy - 10, 19, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+        ctx.beginPath(); ctx.arc(ex + Math.sin(t * 3 + idx) * 4, hy - 10, 9, 0, Math.PI * 2); ctx.fillStyle = "#0f172a"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ex - 18, hy - 34); ctx.lineTo(ex + 18, hy - 34);
+        ctx.strokeStyle = "#111827"; ctx.lineWidth = 5; ctx.stroke();
+      });
+
+      const mo = talking ? 7 + Math.abs(Math.sin(t * 14)) * 16 : 5;
+      ctx.beginPath(); ctx.ellipse(0, hy + 34, 22, mo, 0, 0, Math.PI * 2); ctx.fillStyle = "#450a0a"; ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSubs(fr, t) {
+      if (!fr) return;
+      const words = fr.words || [];
+      const active = Math.min(words.length - 1, Math.max(0, Math.floor(((t - fr.start) / Math.max(0.05, fr.end - fr.start)) * words.length)));
+      const line = words.join(" ");
+      ctx.save();
+      ctx.font = "900 52px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const y = cv.height * 0.855, mw = ctx.measureText(line).width;
+      const bw = Math.min(cv.width - 44, Math.max(200, mw + 52));
+      ctx.fillStyle = "rgba(9,11,16,0.74)"; rr((cv.width - bw) / 2, y - 44, bw, 88, 20); ctx.fill();
+
+      const sp = 16, ws = words.map((w) => ctx.measureText(w).width);
+      let cx = (cv.width - (ws.reduce((a, b) => a + b, 0) + Math.max(0, words.length - 1) * sp)) / 2;
+      words.forEach((w, i) => {
+        const isAct = i === active;
+        ctx.save(); ctx.translate(cx + ws[i] / 2, y + (isAct ? -3 : 0));
+        if (isAct) ctx.scale(1.06, 1.06);
+        ctx.lineWidth = 9; ctx.strokeStyle = "#05070c"; ctx.strokeText(w, 0, 0);
+        ctx.fillStyle = isAct ? "#00f2ea" : "#ffffff"; ctx.fillText(w, 0, 0);
+        ctx.restore(); cx += ws[i] + sp;
+      });
+      ctx.restore();
+    }
+
+    function renderFrame(t) {
+      if (!st.scenes.length) { parseBox(); buildFrames(); }
+      const fr = st.frames.find((f) => t >= f.start && t <= f.end) || st.frames[st.frames.length - 1];
+      const sc = fr?.scene || st.scenes[0];
+      const p = sc ? Math.max(0, Math.min(1, (t - sc.start) / Math.max(0.1, sc.end - sc.start))) : 0;
+      drawBg(sc?.theme || "versus", t, p);
+      drawChar(t, st.playing && !st.paused);
+      drawSubs(fr, t);
+      if (sc) $("sceneTxt").textContent = `Secvența ${sc.index}/${st.scenes.length}`;
+    }
+
+    function fmt(s) {
+      const n = Math.max(0, Math.floor(s || 0));
+      return `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+    }
+
+    function updateBar() {
+      $("prog").style.width = `${st.dur > 0 ? Math.min(100, (st.t / st.dur) * 100) : 0}%`;
+      $("timeTxt").textContent = `${fmt(st.t)} / ${fmt(st.dur)}`;
+    }
+
+    function ensureAudio() {
+      if (!st.actx) st.actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (st.actx.state === "suspended") st.actx.resume();
+      return st.actx;
+    }
+
+    function playAudioFrom(off) {
+      stopAudioOnly();
+      if (!st.abuf) return;
+      const ac = ensureAudio(), src = ac.createBufferSource();
+      src.buffer = st.abuf;
+      if (st.dest) src.connect(st.dest);
+      src.connect(ac.destination);
+      src.start(0, Math.max(0, Math.min(off, st.abuf.duration - 0.05)));
+      st.asrc = src; st.aOff = off; st.aStart = ac.currentTime;
+    }
+
+    function stopAudioOnly() {
+      if (st.asrc) { try { st.asrc.stop(); st.asrc.disconnect(); } catch (_) {} st.asrc = null; }
+    }
+
+    function tick(now) {
+      if (!st.playing) return;
+      if (!st.paused) {
+        if (st.lastNow == null) st.lastNow = now;
+        const dt = (now - st.lastNow) / 1000; st.lastNow = now;
+        st.t = st.abuf && st.actx ? Math.min(st.dur, st.aOff + (st.actx.currentTime - st.aStart)) : Math.min(st.dur, st.t + dt);
+        renderFrame(st.t); updateBar();
+        if (st.t >= st.dur) return endRun();
+      } else { st.lastNow = now; }
+      st.raf = requestAnimationFrame(tick);
+    }
+
+    function setPauseUi(p) {
+      $("pauseBtn").textContent = p ? "▶ Play" : "⏸ Pauză";
+      $("pauseBtn").className = p ? "b-play" : "b-pause";
+      $("pauseTag").classList.toggle("show", p);
+    }
+
+    function togglePause() {
+      if (!st.playing) {
+        if (st.t >= st.dur) st.t = 0;
+        st.playing = true; st.paused = false; st.lastNow = performance.now();
+        $("pauseBtn").disabled = false; $("stopBtn").disabled = false; setPauseUi(false);
+        if (st.abuf) playAudioFrom(st.t);
+        st.raf = requestAnimationFrame(tick); return;
+      }
+      st.paused = !st.paused; setPauseUi(st.paused);
+      if (st.paused) {
+        stopAudioOnly(); window.speechSynthesis?.pause?.();
+        if (st.rec?.state === "recording") try { st.rec.pause(); } catch (_) {}
+        logMsg("Pe pauză.");
+      } else {
+        st.lastNow = performance.now();
+        if (st.abuf) playAudioFrom(st.t);
+        window.speechSynthesis?.resume?.();
+        if (st.rec?.state === "paused") try { st.rec.resume(); } catch (_) {}
+        logMsg("Redare reluată.");
+      }
+    }
+
+    function endRun() {
+      st.playing = false; st.paused = false; cancelAnimationFrame(st.raf);
+      stopAudioOnly(); window.speechSynthesis?.cancel?.();
+      setPauseUi(false); $("pauseBtn").disabled = false; $("stopBtn").disabled = true;
+      if (st.rec && st.rec.state !== "inactive") try { st.rec.stop(); } catch (_) {}
+      logMsg("Gata. Poți apăsa Play pentru a revedea.");
+    }
+
+    async function startRun() {
+      endRun(); parseBox(); buildFrames(); st.t = 0; st.abuf = null; $("dlLink").classList.remove("show");
+      const full = st.scenes.map((s) => s.text).join(" ");
+
+      if ($("voiceSrc").value === "elevenlabs" && $("elevenKey").value.trim()) {
+        logMsg("Generez voce ElevenLabs...");
+        try {
+          const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${$("voiceId").value}`, {
+            method: "POST",
+            headers: { "xi-api-key": $("elevenKey").value.trim(), "Content-Type": "application/json", "Accept": "audio/mpeg" },
+            body: JSON.stringify({ text: full, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.42, similarity_boost: 0.78 } })
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          st.abuf = await ensureAudio().decodeAudioData(await r.arrayBuffer());
+          buildFrames(st.abuf.duration);
+        } catch (e) { logMsg(`Voce ElevenLabs indisponibilă (${e.message}).`); }
+      } else if ($("voiceSrc").value === "browser" && "speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(full); u.lang = "ro-RO"; window.speechSynthesis.speak(u);
+      }
+
+      if ($("expMode").value === "webm" && cv.captureStream) {
+        try {
+          const ac = ensureAudio(); st.dest = ac.createMediaStreamDestination();
+          const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...st.dest.stream.getAudioTracks()]);
+          st.chunks = []; const rec = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9,opus" });
+          rec.ondataavailable = (ev) => ev.data?.size && st.chunks.push(ev.data);
+          rec.onstop = () => { if (st.chunks.length) { $("dlLink").href = URL.createObjectURL(new Blob(st.chunks, { type: "video/webm" })); $("dlLink").classList.add("show"); } };
+          rec.start(); st.rec = rec;
+        } catch (_) { st.rec = null; }
+      }
+
+      st.playing = true; st.paused = false; st.lastNow = performance.now();
+      $("pauseBtn").disabled = false; $("stopBtn").disabled = false; setPauseUi(false);
+      if (st.abuf) playAudioFrom(0);
+      logMsg("Rulează..."); st.raf = requestAnimationFrame(tick);
+    }
+
+    $("voicesBtn").addEventListener("click", async () => {
+      const k = $("elevenKey").value.trim(); if (!k) return logMsg("Introdu cheia ElevenLabs.");
+      try {
+        const r = await fetch("https://api.elevenlabs.io/v1/voices", { headers: { "xi-api-key": k } });
+        const d = await r.json();
+        if (d.voices?.length) {
+          $("voiceId").innerHTML = d.voices.map((v) => `<option value="${v.voice_id}">${v.name}</option>`).join("");
+          logMsg(`Încărcate ${d.voices.length} voci.`);
+        }
+      } catch (e) { logMsg(`Eroare voci (${e.message}).`); }
+    });
+
+    $("genBtn").addEventListener("click", genScript);
+    $("demoBtn").addEventListener("click", () => { setScenes(demoScenes($("topic").value, parseInt($("scenesNum").value, 10) || 7)); logMsg("Demo încărcat."); });
+    $("scriptBox").addEventListener("input", () => { parseBox(); buildFrames(); renderFrame(st.t); });
+    $("wpf").addEventListener("change", () => { buildFrames(st.abuf?.duration || null); renderFrame(st.t); });
+    $("charTheme").addEventListener("change", () => renderFrame(st.t));
+    $("startBtn").addEventListener("click", startRun);
+    $("pauseBtn").addEventListener("click", togglePause);
+    $("stopBtn").addEventListener("click", () => { endRun(); st.t = 0; updateBar(); renderFrame(0); logMsg("Oprit."); });
+
+    setScenes(demoScenes($("topic").value, 7));
+  </script>
+</body>
+</html>
