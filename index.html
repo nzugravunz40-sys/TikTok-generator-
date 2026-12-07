@@ -152,7 +152,7 @@ textarea{resize:vertical;min-height:84px}
         <textarea id="customPersona" rows="2">Motan gras și leneș în stil Garfield: comentarii scurte, cinice și comice, urăște efortul și lunea, iubește mâncarea și somnul, dar explică clar ideea.</textarea>
         <div class="actions">
           <button id="btnGen" class="primary">✨ Generează videoclipul</button>
-          <button id="btnDemo" class="ghost">Demo</button>
+          <button id="btnDemo" class="ghost" type="button">Demo</button>
         </div>
         <div id="status"></div>
       </div>
@@ -850,7 +850,7 @@ const LBL = {
 const HL_COLORS = ['#ffd23f', '#7cfc8a', '#ff9f45', '#ff7ab8', '#6fe7ff'];
 const S = { scenes: [], total: 0, playhead: 0, playing: false, recording: false, muted: false, idx: 0, fx: null, spoken: -1, title: '', opt: {}, clipBuf: null, clipName: '' };
 
-/* =====================  DEMO INSPIRAT DE GARFIELD  ===================== */
+/* =====================  DEMO IMPLICIT + DEMO DINAMIC PE SUBIECT  ===================== */
 const DEMO = [
   { narration: 'Am mâncat bine, s-a făcut cald și brusc mi se închid ochii. Lunea? Nici măcar nu întreb.', highlight: ['brusc', 'închid'], set: 'home', time: 'night', action: 'sad', camera: 'push', props: ['🍝', '😴'], bigProp: '🍝', sticker: 'ZZZ...' },
   { narration: 'Toți zic că e vina stomacului. Eu zic că e un complot împotriva siestei.', highlight: ['stomacului', 'siestei'], set: 'city', time: 'day', action: 'shrug', camera: 'orbit', props: ['🤷', '🥱'], bigProp: '🍽️', npc: 2 },
@@ -865,11 +865,117 @@ const DEMO = [
 ];
 const DEMO_TITLE = 'De ce ne e somn după masă? (Varianta Garfield)';
 
+function buildTopicDemo(topic, secs) {
+  const cleanTopic = topic.replace(/[?!.]+$/g, '').trim();
+  const mainSet = guessSet(cleanTopic);
+  const tone = $('#tone').value;
+  const isGarfield = tone === 'garfield';
+  const words = cleanTopic.split(/\s+/).filter(w => !STOP.has(normW(w)) && normW(w).length > 2);
+  const kw1 = words[0] || cleanTopic;
+  const kw2 = words[1] || 'lucrurile';
+
+  const setEmoji = {
+    money: ['💰', '📉', '🏦'],
+    body: ['🧠', '🫀', '🧬'],
+    space: ['🚀', '🪐', '✨'],
+    castle: ['🏰', '📜', '⚔️'],
+    tech: ['💻', '🤖', '⚡'],
+    underwater: ['🌊', '🐠', '🫧'],
+    school: ['📚', '🎓', '✏️'],
+    stadium: ['🏆', '⚡', '🏃'],
+    beach: ['🏖️', '☀️', '🍹'],
+    nature: ['🌲', '🌍', '🍃'],
+    office: ['📊', '☕', '💼'],
+    lab: ['🧪', '🔬', '💡'],
+    home: ['🍝', '🛋️', '😴'],
+    city: ['🏙️', '🚦', '👀']
+  }[mainSet] || ['💡', '🔥', '👀'];
+
+  const allScenes = [
+    {
+      narration: isGarfield
+        ? `Azi vorbim despre ${cleanTopic}. M-am ridicat de pe canapea special pentru asta, deci apreciază.`
+        : `Te-ai întrebat vreodată care e treaba cu ${cleanTopic}? Hai să vedem pe scurt.`,
+      highlight: [kw1, 'canapea'],
+      set: 'home',
+      time: 'night',
+      action: isGarfield ? 'shrug' : 'talk',
+      camera: 'push',
+      props: [setEmoji[0], '😴'],
+      bigProp: setEmoji[0],
+      sticker: isGarfield ? 'SERIOS?' : 'START!'
+    },
+    {
+      narration: isGarfield
+        ? `Lumea crede că ${cleanTopic} e ceva complicat. Spoiler: de obicei e doar lene sau fizică.`
+        : `Mulți cred că ${cleanTopic} e un mister total, dar realitatea e mult mai simplă.`,
+      highlight: [kw1, 'simplă'],
+      set: mainSet,
+      time: 'day',
+      action: 'present',
+      camera: 'orbit',
+      props: [setEmoji[1], '🤔'],
+      bigProp: setEmoji[1],
+      npc: 2
+    },
+    {
+      narration: `Totul pornește de la un mecanism clar: când apare ${kw1}, reacția e imediată.`,
+      highlight: ['mecanism', kw1],
+      set: 'lab',
+      time: 'day',
+      action: 'point',
+      camera: 'pan',
+      props: ['🧪', setEmoji[2]],
+      bigProp: setEmoji[2]
+    },
+    {
+      narration: isGarfield
+        ? `Practic, sistemul apasă pe pauză fix când aveai mai mare nevoie de energie. Sună cunoscut?`
+        : `În culise, totul funcționează ca un ceas: fiecare detaliu schimbă rezultatul final.`,
+      highlight: ['pauză', 'rezultatul'],
+      set: 'tech',
+      time: 'night',
+      action: isGarfield ? 'angry' : 'think',
+      camera: 'push',
+      props: ['⚙️', '⏸️'],
+      bigProp: '⚙️',
+      sticker: 'AHA!'
+    },
+    {
+      narration: `Dacă privești în ansamblu, legătura dintre ${kw1} și ${kw2} explică tot fenomenul.`,
+      highlight: [kw1, kw2],
+      set: mainSet === 'space' ? 'office' : 'space',
+      time: 'night',
+      action: 'present',
+      camera: 'pull',
+      props: ['✨', setEmoji[0]],
+      bigProp: '💡'
+    },
+    {
+      narration: isGarfield
+        ? `Concluzia? Acum știi cum stă treaba cu ${cleanTopic}. Eu mă întorc la lasagna și la somn.`
+        : `Acum știi esențialul despre ${cleanTopic}. Simplu, clar și fără bătăi de cap!`,
+      highlight: ['Concluzia', kw1],
+      set: isGarfield ? 'home' : 'beach',
+      time: 'sunset',
+      action: isGarfield ? 'wave' : 'celebrate',
+      camera: 'orbit',
+      props: isGarfield ? ['🍝', '😴'] : ['🎯', '✨'],
+      bigProp: isGarfield ? '🍝' : '🎯',
+      sticker: isGarfield ? 'GATA!' : 'BINGO!'
+    }
+  ];
+
+  const count = secs <= 30 ? 4 : secs <= 45 ? 5 : 6;
+  const chosen = count < 6 ? [allScenes[0], ...allScenes.slice(1, count - 1), allScenes[allScenes.length - 1]] : allScenes;
+  return { title: cleanTopic, scenes: chosen };
+}
+
 /* =====================  NORMALIZARE SCENE  ===================== */
-const STOP = new Set(['de', 'la', 'în', 'și', 'si', 'sau', 'cu', 'pe', 'că', 'ca', 'să', 'nu', 'o', 'un', 'a', 'al', 'ale', 'din', 'se', 'ce', 'mai', 'dar', 'iar', 'pentru', 'prin', 'spre', 'fără', 'când', 'cum', 'care', 'le', 'îl', 'ți', 'mi', 'te', 'e', 'au', 'ai', 'ei', 'lui', 'ne', 'va', 'fi', 'ți-l', 'mă']);
+const STOP = new Set(['de', 'la', 'în', 'și', 'si', 'sau', 'cu', 'pe', 'că', 'ca', 'să', 'nu', 'o', 'un', 'a', 'al', 'ale', 'din', 'se', 'ce', 'mai', 'dar', 'iar', 'pentru', 'prin', 'spre', 'fără', 'când', 'cum', 'care', 'le', 'îl', 'ți', 'mi', 'te', 'e', 'au', 'ai', 'ei', 'lui', 'ne', 'va', 'fi', 'ți-l', 'mă', 'despre']);
 const normW = w => w.toLowerCase().replace(/[^a-zăâîșşțţ0-9]/gi, '');
 function guessSet(txt) {
-  const m = [[/bani|bancă|preț|cost|econom|invest|salar|profit/i, 'money'], [/creier|corp|sânge|celul|organ|inimă|stomac|hormon|digest|boală|sănăt|muschi|mușchi|grăsim/i, 'body'], [/spațiu|planet|univers|stele|lună|soare|galax|astronaut/i, 'space'], [/istori|război|rege|imperi|castel|roman|medieval|strămoș/i, 'castle'], [/internet|calculator|tehnolog|robot|inteligen|telefon|digital|cod/i, 'tech'], [/mare|ocean|pește|apă|delfin/i, 'underwater'], [/școal|lecți|învăț|profesor|carte/i, 'school'], [/sport|alerg|fotbal|meci|antrenam/i, 'stadium'], [/plaj|vacan|nisip/i, 'beach'], [/munte|pădur|natur|copac|animal|plant/i, 'nature'], [/birou|job|muncă|angaja|firmă|șef/i, 'office'], [/laborator|experiment|chimi|fizic|cercet|știin/i, 'lab'], [/casă|acasă|mânc|gătit|bucătări|dormi|somn/i, 'home']];
+  const m = [[/bani|bancă|preț|cost|econom|invest|salar|profit|inflaț/i, 'money'], [/creier|corp|sânge|celul|organ|inimă|stomac|hormon|digest|boală|sănăt|muschi|mușchi|grăsim|somn/i, 'body'], [/spațiu|planet|univers|stele|lună|soare|galax|astronaut/i, 'space'], [/istori|război|rege|imperi|castel|roman|medieval|strămoș|drum/i, 'castle'], [/internet|calculator|tehnolog|robot|inteligen|telefon|digital|cod|ai\b/i, 'tech'], [/mare|ocean|pește|apă|delfin/i, 'underwater'], [/școal|lecți|învăț|profesor|carte/i, 'school'], [/sport|alerg|fotbal|meci|antrenam/i, 'stadium'], [/plaj|vacan|nisip/i, 'beach'], [/munte|pădur|natur|copac|animal|plant/i, 'nature'], [/birou|job|muncă|angaja|firmă|șef/i, 'office'], [/laborator|experiment|chimi|fizic|cercet|știin/i, 'lab'], [/casă|acasă|mânc|gătit|bucătări|dormi|lasagna/i, 'home']];
   for (const [re, s] of m) if (re.test(txt)) return s; return 'city';
 }
 function normScene(sc, i) {
@@ -1180,25 +1286,31 @@ function readOpts() {
   $('#pitchVal').textContent = O.pitch.toFixed(2);
   const w = parseInt($('#res').value); if (w !== W) setRes(w);
 }
-async function finalize(label) {
+async function finalize(label, autoPlay = false) {
   S.playhead = 0; buildTimeline(); renderScenesList();
   busy(true, 'Pregătesc muzica și efectele…'); try { S.fx = S.opt.music ? await buildFx() : null; } catch (e) { S.fx = null; }
   busy(false); seek(0); setStatus((label || 'Gata!') + ' · ' + S.scenes.length + ' scene · ' + fmt(S.total), false);
+  if (autoPlay) play();
 }
 async function generate(demo) {
   if (S.recording) return; pause(); readOpts(); ensureAudio();
   const topic = $('#topic').value.trim(); const btn = $('#btnGen'); btn.disabled = true; $('#btnDemo').disabled = true;
+  const secs = parseInt(document.querySelector('input[name=dur]:checked').value);
   try {
     let data;
-    if (demo) { data = { title: DEMO_TITLE, scenes: DEMO }; }
-    else {
+    if (demo) {
+      data = topic ? buildTopicDemo(topic, secs) : { title: DEMO_TITLE, scenes: DEMO };
+    } else {
       if (!topic) throw new Error('Scrie mai întâi subiectul videoclipului.'); const key = $('#kGemini').value.trim(); if (!key) throw new Error('Pune cheia Gemini în secțiunea 4 sau apasă „Demo".');
-      busy(true, 'Scriu scenariul cu personalitatea selectată…'); setStatus('Scriu scenariul…'); data = await geminiScript(topic, parseInt(document.querySelector('input[name=dur]:checked').value), key);
+      busy(true, 'Scriu scenariul cu personalitatea selectată…'); setStatus('Scriu scenariul…'); data = await geminiScript(topic, secs, key);
     }
     S.title = data.title || topic; S.scenes = data.scenes.map(normScene); S.playhead = 0; buildTimeline();
     busy(true, 'Caut imagini reale…'); await photosAll();
     busy(true, 'Pregătesc vocea…'); setStatus('Pregătesc vocea…'); let verr = null; try { await voiceAll(); } catch (e) { verr = e; S.scenes.forEach(s => s.buf = null); }
-    await finalize(demo ? 'Demo Garfield încărcat' : 'Videoclip gata');
+    const label = demo
+      ? (topic ? `Demo generat pentru „${S.title}”` : 'Demo Garfield încărcat')
+      : 'Videoclip gata';
+    await finalize(label, demo);
     if (verr) { setStatus('Videoclipul e gata, dar vocea nu s-a generat: ' + verr.message, true); toast('Voce: ' + verr.message); }
   } catch (e) { busy(false); setStatus(e.message || String(e), true); toast(e.message || String(e)); }
   btn.disabled = false; $('#btnDemo').disabled = false; busy(false);
@@ -1262,7 +1374,7 @@ function init() {
   sk.addEventListener('pointerup', endScrub); sk.addEventListener('change', endScrub);
   document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); toggle(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.playing && !S.recording) pause(); });
-  S.title = DEMO_TITLE; S.scenes = DEMO.map(normScene); buildTimeline(); renderScenesList(); renderFrame(0); setStatus('Demo Garfield încărcat (fără ElevenLabs) — apasă ▶ sau scrie propriul subiect.');
+  S.title = DEMO_TITLE; S.scenes = DEMO.map(normScene); buildTimeline(); renderScenesList(); renderFrame(0); setStatus('Demo Garfield încărcat — apasă ▶ sau scrie un subiect și apasă Demo / Generează.');
   buildFx().then(b => { S.fx = b; }).catch(() => { });
   requestAnimationFrame(tick);
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
