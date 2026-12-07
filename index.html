@@ -62,7 +62,7 @@ body.recording .ctl2 .ghost,body.recording .controls{opacity:.5;pointer-events:n
 .card h2{font-size:1rem;display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .card h2 b{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--cy),#8f7bff);display:grid;place-items:center;font-size:.8rem;color:#06101a}
 label.l{display:block;font-size:.8rem;color:var(--mu);margin:12px 0 6px}
-input[type=text],input[type=password],textarea,select{width:100%;background:#0b0e16;border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:12px 13px;font:inherit;font-size:.95rem;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=password],input[type=file],textarea,select{width:100%;background:#0b0e16;border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:12px 13px;font:inherit;font-size:.95rem;outline:none;transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus,select:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,225,255,.15)}
 textarea{resize:vertical;min-height:84px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
@@ -79,12 +79,8 @@ textarea{resize:vertical;min-height:84px}
 #status.bad{color:#ff7a8a}
 .hint{font-size:.78rem;color:var(--mu);margin-top:8px}
 .hint a{color:var(--cy)}
-.row{display:flex;gap:8px}.row>*{flex:1}.row .ghost{flex:none;padding:12px 14px}
-details.card summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
-details.card summary::-webkit-details-marker{display:none}
-details.card summary::after{content:"＋";margin-left:auto;color:var(--mu)}
-details.card[open] summary::after{content:"－"}
-details.card[open] summary{margin-bottom:6px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row .ghost{flex:none;padding:12px 14px}
+.badge{display:inline-block;font-size:.75rem;padding:4px 9px;border-radius:999px;background:#1a2133;border:1px solid var(--bd);color:var(--cy);margin-top:8px}
 .sc{background:#0d1019;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;transition:border-color .2s,box-shadow .2s}
 .sc.on{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,61,110,.14)}
 .sch{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -100,7 +96,6 @@ details.card[open] summary{margin-bottom:6px}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.stage{position:static}.phone{width:min(100%,calc(74vh*9/16))}.controls,.ctl2,.exportbox{max-width:480px;margin-left:auto;margin-right:auto}.ctl2{margin-top:12px}.row4{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
 </style>
 </head>
 <body>
@@ -135,7 +130,7 @@ details.card[open] summary{margin-bottom:6px}
 
     <section class="panel">
       <div class="card">
-        <h2><b>1</b> Subiectul videoclipului</h2>
+        <h2><b>1</b> Subiectul și personalitatea (Garfield)</h2>
         <textarea id="topic" placeholder="Ex: De ce ne e somn după masă? / Cum funcționează inflația? / Cum au construit romanii drumurile?"></textarea>
         <label class="l">Durată</label>
         <div class="seg">
@@ -144,13 +139,17 @@ details.card[open] summary{margin-bottom:6px}
           <input type="radio" name="dur" id="d60" value="60" checked><label for="d60">60 s</label>
           <input type="radio" name="dur" id="d90" value="90"><label for="d90">90 s</label>
         </div>
-        <label class="l" for="tone">Ton</label>
+        <label class="l" for="tone">Personalitate / Ton (modificabil)</label>
         <select id="tone">
+          <option value="garfield" selected>Garfield — leneș, cinic, ironic, uscat, obsedat de mâncare și somn, dar surprinzător de logic</option>
           <option value="ușor ironic și amuzant">Ironic și amuzant</option>
           <option value="serios și clar, ca un profesor bun">Serios și clar</option>
           <option value="energic, cu suspans și răsturnări de situație">Energic, cu suspans</option>
           <option value="blând și prietenos, pentru începători">Blând, pentru începători</option>
+          <option value="custom">Personalizat (scrie mai jos)</option>
         </select>
+        <label class="l" for="customPersona">Instrucțiuni personalitate (editabile)</label>
+        <textarea id="customPersona" rows="2">Motan gras și leneș în stil Garfield: comentarii scurte, cinice și comice, urăște efortul și lunea, iubește mâncarea și somnul, dar explică clar ideea.</textarea>
         <div class="actions">
           <button id="btnGen" class="primary">✨ Generează videoclipul</button>
           <button id="btnDemo" class="ghost">Demo</button>
@@ -173,28 +172,62 @@ details.card[open] summary{margin-bottom:6px}
       </div>
 
       <div class="card">
-        <h2><b>3</b> Voce</h2>
+        <h2><b>3</b> Voce (Garfield implicit — fără ElevenLabs)</h2>
         <div class="seg">
-          <input type="radio" name="voice" id="v1" value="eleven" checked><label for="v1">ElevenLabs</label>
+          <input type="radio" name="voice" id="vClip" value="clip" checked><label for="vClip">Clip / Mostră</label>
           <input type="radio" name="voice" id="v2" value="openai"><label for="v2">OpenAI</label>
           <input type="radio" name="voice" id="v3" value="browser"><label for="v3">Browser</label>
           <input type="radio" name="voice" id="v4" value="none"><label for="v4">Fără voce</label>
         </div>
-        <div data-voice="eleven">
-          <label class="l" for="kEleven">Cheie API ElevenLabs</label>
-          <input type="password" id="kEleven" placeholder="sk_..." autocomplete="off" />
-          <label class="l" for="voiceEleven">Voce</label>
-          <div class="row"><select id="voiceEleven"><option value="pNInz6obpgDQGcFmaJgB">Adam (masculin, profund)</option><option value="ErXwobaYiN019PkySvjV">Antoni (masculin, cald)</option><option value="TxGEqnHWrfWFTfGW9XjX">Josh (masculin, tânăr)</option><option value="21m00Tcm4TlvDq8ikWAM">Rachel (feminin)</option><option value="EXAVITQu4vr4xnSDxMaL">Bella (feminin)</option></select><button id="btnEleven" class="ghost" type="button">Vocile mele</button></div>
-          <p class="hint">„Vocile mele" încarcă vocile din contul tău (cele din Voice Library cer plan plătit prin API).</p>
+
+        <div data-voice="clip">
+          <label class="l" for="clipFile">Încarcă clipul tău (video MP4/WEBM sau audio MP3/WAV/M4A)</label>
+          <div class="row">
+            <input type="file" id="clipFile" accept="audio/*,video/*" />
+            <button id="btnClearClip" class="ghost" type="button">Șterge</button>
+          </div>
+          <div id="clipInfo" class="badge">Profil implicit activ: Garfield (grav, leneș, cinic) · Niciun clip încărcat</div>
+
+          <div class="two">
+            <div>
+              <label class="l" for="voicePreset">Profil voce (modificabil)</label>
+              <select id="voicePreset">
+                <option value="garfield" selected>Garfield (grav, leneș, uscat)</option>
+                <option value="deadpan">Deadpan morocănos</option>
+                <option value="energetic">Energic / Radio</option>
+                <option value="custom">Setări manuale</option>
+              </select>
+            </div>
+            <div>
+              <label class="l" for="clipMode">Cum se folosește clipul în video</label>
+              <select id="clipMode">
+                <option value="track" selected>Pista extrasă din clip ca bază audio</option>
+                <option value="ref">Doar mostră de referință (cu synth/browser)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two">
+            <div>
+              <label class="l" for="voiceRate">Viteză (<span id="rateVal">0.94</span>×)</label>
+              <input type="range" id="voiceRate" min="0.75" max="1.25" step="0.02" value="0.94" />
+            </div>
+            <div>
+              <label class="l" for="voicePitch">Ton / Pitch (<span id="pitchVal">0.84</span>)</label>
+              <input type="range" id="voicePitch" min="0.65" max="1.25" step="0.02" value="0.84" />
+            </div>
+          </div>
+          <p class="hint">Clipul este decodat direct în browser (fără ElevenLabs). Poți modifica oricând profilul, viteza și tonul sau încărca alt clip.</p>
         </div>
+
         <div data-voice="openai" class="hidden">
           <label class="l" for="kOpenai">Cheie API OpenAI</label>
           <input type="password" id="kOpenai" placeholder="sk-..." autocomplete="off" />
           <label class="l" for="voiceOpenai">Voce</label>
-          <select id="voiceOpenai"><option value="onyx">Onyx (masculin, adânc)</option><option value="ash">Ash</option><option value="echo">Echo</option><option value="sage">Sage</option><option value="nova">Nova (feminin)</option><option value="shimmer">Shimmer</option><option value="coral">Coral</option><option value="alloy">Alloy</option></select>
+          <select id="voiceOpenai"><option value="onyx" selected>Onyx (masculin, adânc — bun pt. Garfield)</option><option value="ash">Ash</option><option value="echo">Echo</option><option value="sage">Sage</option><option value="nova">Nova (feminin)</option><option value="shimmer">Shimmer</option><option value="coral">Coral</option><option value="alloy">Alloy</option></select>
         </div>
-        <div data-voice="browser" class="hidden"><p class="hint">Vocea telefonului/browserului — gratuită, dar <b>nu intră în fișierul video descărcat</b>. Bună doar pentru previzualizare.</p></div>
-        <div data-voice="none" class="hidden"><p class="hint">Videoclip fără voce: rămân subtitrările, muzica și efectele. Poți adăuga vocea ulterior în TikTok/CapCut.</p></div>
+        <div data-voice="browser" class="hidden"><p class="hint">Vocea telefonului/browserului — gratuită, dar <b>nu intră în fișierul video descărcat</b>. Bună pentru previzualizare.</p></div>
+        <div data-voice="none" class="hidden"><p class="hint">Videoclip fără voce: rămân subtitrările, muzica și efectele.</p></div>
       </div>
 
       <div class="card">
@@ -208,7 +241,7 @@ details.card[open] summary{margin-bottom:6px}
         <h2><b>5</b> Scenele (editabile)</h2>
         <div id="scenes"></div>
         <button id="btnApply" class="primary" style="width:100%;margin-top:6px">Aplică modificările</button>
-        <p class="hint">Schimbă textul, decorul, acțiunea sau emoji-urile, apoi apasă „Aplică". Vocea se regenerează doar pentru scenele modificate.</p>
+        <p class="hint">Schimbă textul, decorul, acțiunea sau emoji-urile, apoi apasă „Aplică".</p>
       </div>
     </section>
   </main>
@@ -264,7 +297,7 @@ class Cam {
   dist(p) { return Math.hypot(p[0] - this.pos[0], p[1] - this.pos[1], p[2] - this.pos[2]); }
 }
 
-/* =====================  RANDARE 3D (painter + toon)  ===================== */
+/* =====================  RANDARE 3D  ===================== */
 class R3 {
   constructor(ctx, cam) { this.c = ctx; this.cam = cam; this.q = []; }
   push(z, fn) { this.q.push([z, fn]); }
@@ -313,7 +346,6 @@ class R3 {
     }
     shape(0);
   }
-  /* cutie (rotită pe Y) cu fețe luminate, opțional ferestre */
   box(p, size, col, o = {}) {
     const ry = o.ry || 0, cr = Math.cos(ry), sr = Math.sin(ry), hw = size[0] / 2, hh = size[1] / 2, hd = size[2] / 2, pts = [];
     for (let i = 0; i < 8; i++) { const lx = i & 1 ? hw : -hw, ly = i & 2 ? hh : -hh, lz = i & 4 ? hd : -hd; pts.push([p[0] + lx * cr + lz * sr, p[1] + ly, p[2] - lx * sr + lz * cr]); }
@@ -351,7 +383,6 @@ class R3 {
       }
     });
   }
-  /* cilindru vertical / con (p = centrul bazei) */
   cyl(p, r, h, col, o = {}) {
     const b = this.cam.project(p), t = this.cam.project([p[0], p[1] + h, p[2]]); if (!b || !t) return;
     const e = clamp(Math.abs(this.cam.pos[1] - p[1] - h / 2) / this.cam.dist(p), .1, .85);
@@ -376,7 +407,6 @@ class R3 {
       c.globalAlpha = 1;
     });
   }
-  /* emoji / text billboard */
   label(p, str, size, o = {}) {
     const q = this.cam.project(p); if (!q) return;
     this.push(q.z + (o.zb || 0), () => {
@@ -412,7 +442,6 @@ const OUTFITS = {
   verde: { name: 'Explorator verde', top: '#2e9a63', pants: '#4a3b2a', skin: '#f0c9a8', hair: '#6a3d1c', long: false, sleeve: 'short' },
 };
 
-/* acțiuni -> unghiuri (radiani). Brațe: r = ridicare laterală, p = înainte; r2/p2 = antebraț absolut */
 function getPose(a, t, beat, side, speaking) {
   const s = Math.sin, d = D2R;
   const P = {
@@ -460,7 +489,7 @@ function getPose(a, t, beat, side, speaking) {
       P.lean = .13; P.jx = .01 * s(t * 36);
       P.L = { r: 24 * d, p: 62 * d, r2: 18 * d, p2: 128 * d }; P.R = { r: 24 * d, p: 62 * d, r2: 18 * d, p2: 128 * d };
       P.tilt = -1; P.smile = -.6; P.mouth = .8; P.fist = 1; P.yaw = -.2; break;
-    default: { // talk
+    default: {
       P.R = { r: (30 + 14 * s(t * 2.1)) * d, p: (24 + 18 * s(t * 1.7 + 1)) * d, r2: (50 + 18 * s(t * 2.1 + 1)) * d, p2: (72 + 10 * s(t * 3)) * d };
       P.L = { r: (12 + 6 * s(t * 1.3)) * d, p: 5 * d, r2: (18 + 10 * s(t * 1.3)) * d, p2: 30 * d }; P.hp = .05 * s(t * 3); P.lift = .2;
     }
@@ -472,7 +501,6 @@ function getPose(a, t, beat, side, speaking) {
   return P;
 }
 
-/* desenează un personaj (sau NPC). o = {x,y,z,sc,t,action,beat,side,speaking,outfit,hair,glasses,tie,rim,look} */
 function drawChar(R, o) {
   const st = Object.assign({}, OUTFITS[o.outfit] || OUTFITS.silueta); if (o.skin) st.skin = o.skin; if (o.top) st.top = o.top;
   const P = getPose(o.action || 'talk', o.t, o.beat || 0, o.side || 1, o.speaking);
@@ -481,14 +509,11 @@ function drawChar(R, o) {
   const base = [o.x + P.jx, o.y, o.z];
   const W = (x, y, z) => [base[0] + sc * (x * cy + z * sy), base[1] + sc * y, base[2] + sc * (-x * sy + z * cy)];
   const hipY = .95 + P.bob, lc = Math.cos(P.lean), ls = Math.sin(P.lean);
-  const U = (x, y, z) => W(x, hipY + (y * lc - z * ls), z * lc + y * ls);       // punct al corpului superior (înclinat)
+  const U = (x, y, z) => W(x, hipY + (y * lc - z * ls), z * lc + y * ls);
   const dirA = (r, p, sg) => [sg * Math.sin(r), -Math.cos(r) * Math.cos(p), Math.cos(r) * Math.sin(p)];
-  const R_ = .05 * sc;
   const topC = st.top, skin = st.skin, pants = st.pants;
-  // ---- umbră pe sol
   const gp = cam.project([base[0], base[1] + .01, base[2]]);
   if (gp && !o.noShadow) R.push(gp.z + 3, () => { const c = R.c; c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(gp.x, gp.y, .5 * sc * gp.s * (1 - P.bob * .6), .13 * sc * gp.s, 0, 0, TAU); c.fill(); });
-  // ---- picioare
   for (const sg of [-1, 1]) {
     const L = sg < 0 ? P.lL : P.lR, hip = W(sg * .1, hipY - .02, 0);
     const kneeA = L.s, k = [hip[0] + sc * (Math.sin(kneeA) * .47 * sy), hip[1] - sc * Math.cos(kneeA) * .47, hip[2] + sc * (Math.sin(kneeA) * .47 * cy)];
@@ -499,13 +524,11 @@ function drawChar(R, o) {
     R.capsule(k, ank2, .08 * sc, .06 * sc, pants, { rim });
     R.capsule(ank2, toe, .07 * sc, .06 * sc, o.shoe || '#14141b', { rim, zb: -.05 });
   }
-  // ---- trunchi
   const hipC = W(0, hipY, 0), chest = U(0, .5, 0);
   const tr = st.long ? .245 : .205;
   R.capsule(hipC, chest, tr * sc, (st.long ? .21 : .19) * sc, topC, { rim, zb: .1 });
   if (st.long) R.capsule(hipC, W(0, hipY - .42, 0), (.26) * sc, (.23) * sc, topC, { rim, zb: .12 });
   if (o.tie) { R.capsule(U(0, .46, .17), U(0, .16, .21), .03 * sc, .045 * sc, '#d33a4d', { zb: -.15 }); }
-  // ---- brațe
   const hands = [];
   for (const sg of [-1, 1]) {
     const A = sg < 0 ? P.L : P.R, sh = U(sg * .27, .46, 0);
@@ -519,17 +542,15 @@ function drawChar(R, o) {
     R.sphere(han, (P.fist ? .075 : .068) * sc, skin, { rim: rim });
     hands.push(han);
   }
-  // ---- cap
   const hc = U(0, .86 + .03 * P.lift, 0), hr = .27 * sc;
   const hy = yaw + P.hy, hcy = Math.cos(hy), hsy = Math.sin(hy);
   R.capsule(chest, hc, .075 * sc, .07 * sc, skin, { rim, zb: .1 });
-  const HW = (x, y, z) => { // local cap rotit (+tilt)
+  const HW = (x, y, z) => {
     const xr = x * Math.cos(P.hz) - y * Math.sin(P.hz), yr = x * Math.sin(P.hz) + y * Math.cos(P.hz);
     const yp = yr * Math.cos(P.hp) - z * Math.sin(P.hp), zp = z * Math.cos(P.hp) + yr * Math.sin(P.hp);
     return [hc[0] + sc * (xr * hcy + zp * hsy), hc[1] + sc * yp, hc[2] + sc * (-xr * hsy + zp * hcy)];
   };
   R.sphere(hc, hr, skin, { rim, outline: null });
-  // păr / șapcă
   const hair = o.hair || 'cret', hcol = st.hair;
   if (hair === 'cret') {
     const rr = rng(7);
@@ -541,7 +562,6 @@ function drawChar(R, o) {
     R.sphere(HW(0, .1, -.03), .262 * sc, o.capCol || '#c0392b', { rim, zb: .1 });
     R.capsule(HW(0, .07, .2), HW(0, .035, .4), .055 * sc, .05 * sc, o.capCol || '#c0392b', { rim, zb: -.1 });
   }
-  // fața
   const v = [cam.pos[0] - hc[0], cam.pos[1] - hc[1], cam.pos[2] - hc[2]], vl = Math.hypot(...v); v[0] /= vl; v[1] /= vl; v[2] /= vl;
   const fwd = [hsy, 0, hcy], face = fwd[0] * v[0] + fwd[2] * v[2];
   const blink = (o.t % 3.4) < .12 ? .12 : 1;
@@ -558,7 +578,6 @@ function drawChar(R, o) {
         c.fillStyle = '#12121a'; c.beginPath(); c.arc(look[0] * er * .35, look[1] * er * .3, er * .5, 0, TAU); c.fill();
         c.fillStyle = '#fff'; c.beginPath(); c.arc(look[0] * er * .35 - er * .15, look[1] * er * .3 - er * .17, er * .15, 0, TAU); c.fill();
         c.restore();
-        // sprânceană
         const by = -er * (1.45 + P.lift * .4), tl = P.tilt;
         c.save(); c.translate(q.x, q.y + by); c.rotate(sg * tl * .45);
         c.strokeStyle = rgb(shade(st.hair, .15)); c.lineWidth = Math.max(2, er * .26); c.lineCap = 'round';
@@ -566,7 +585,6 @@ function drawChar(R, o) {
         if (o.glasses) { c.strokeStyle = '#0b0b10'; c.lineWidth = Math.max(2, er * .2); c.beginPath(); c.arc(q.x, q.y, er * 1.28, 0, TAU); c.stroke(); }
       });
     }
-    // gură
     const mp = HW(0, -.095, .245), mq = cam.project(mp);
     if (mq) R.push(mq.z - .55, () => {
       const c = R.c, w = .075 * sc * mq.s * clamp(face, .3, 1), m = P.mouth, sm = P.smile;
@@ -579,7 +597,7 @@ function drawChar(R, o) {
   return { hands, head: hc, chest, hip: hipC };
 }
 
-/* =====================  DECORURI 3D ANIMATE  ===================== */
+/* =====================  DECORURI 3D  ===================== */
 const SKY = {
   day: { top: '#2f7fd8', mid: '#79bdf2', hor: '#e3f4ff', sun: '#fff6c2', sunY: .26, rim: '#ffffff', fog: '#cfe9fb', stars: 0 },
   sunset: { top: '#2a1a4d', mid: '#b9486c', hor: '#ffa05f', sun: '#ffd98a', sunY: .03, rim: '#ffb067', fog: '#e8805a', stars: .25 },
@@ -596,7 +614,7 @@ function skyBase(E, key) {
   c.fillStyle = g; c.fillRect(0, 0, W, hy + 2);
   if (!D.sk) { const r = E.rand; D.sk = { st: Array.from({ length: 80 }, () => ({ x: r() * W * 1.4, y: r() * hy, r: .6 + r() * 1.6, ph: r() * 6 })), cl: Array.from({ length: 6 }, () => ({ x: r() * W * 1.6, y: hy * (.1 + r() * .5), s: .6 + r() * .9, sp: 5 + r() * 9 })), sx: .3 + r() * .4 }; }
   if (K.stars) for (const s of D.sk.st) { c.globalAlpha = K.stars * (.35 + .65 * Math.abs(Math.sin(t * 1.6 + s.ph))); c.fillStyle = '#fff'; c.fillRect(((s.x - E.par * .04) % W + W) % W, s.y, s.r, s.r); } c.globalAlpha = 1;
-  const sx = W * D.sk.sx + (-E.par * .1), sy = hy - H * K.sunY - (K.moon ? 0 : 0), sr = W * (K.moon ? .07 : .085);
+  const sx = W * D.sk.sx + (-E.par * .1), sy = hy - H * K.sunY, sr = W * (K.moon ? .07 : .085);
   const gl = c.createRadialGradient(sx, sy, sr * .4, sx, sy, sr * 4.2); gl.addColorStop(0, rgb(K.sun, .55)); gl.addColorStop(1, rgb(K.sun, 0));
   c.fillStyle = gl; c.fillRect(sx - sr * 4.2, sy - sr * 4.2, sr * 8.4, sr * 8.4);
   c.fillStyle = rgb(K.sun); c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill();
@@ -679,7 +697,6 @@ function palm(E, x, z, h, lean) {
 function glowLamp(E, x, y, z, r, col) { E.R.sphere([x, y, z], r, col, { flat: true, glow: 7, glowCol: col, zb: -1 }); }
 
 const SETS = {};
-/* ---------- ORAȘ ---------- */
 SETS.city = E => {
   const { R, c, W, H, t } = E, D = E.data, K = SKY[E.time] || SKY.day, night = E.time === 'night' || E.time === 'sunset' || E.time === 'dawn';
   skyBase(E, E.time);
@@ -692,213 +709,128 @@ SETS.city = E => {
   zlines(E, [-1.3, -.2, .9, 2], -20, 20, '#000', 2, .12);
   if (!D.b) { const r = E.rand; D.b = []; for (let i = 0; i < 14; i++) D.b.push({ x: -13 + i * 2.1 + r(), z: -10.5 - r() * 4, w: 1.6 + r() * 1.3, h: 3 + r() * 5.5, col: ['#3b4a6b', '#5a4a63', '#42576b', '#6a5547', '#4a5a4f'][i % 5], s: i + 1 }); D.car = { off: r() * 10, col: ['#e9d9a8', '#c0392b', '#2f72e0', '#e0b020'][Math.floor(r() * 4)] }; }
   for (const b of D.b) { const x = wrap(b.x - sc * .9, 30); R.box([x, b.h / 2, b.z], [b.w, b.h, 1.6], b.col, { win: { cols: Math.max(2, Math.round(b.w * 1.6)), rows: Math.round(b.h * 1.5), seed: b.s, prob: night ? .6 : .25, lit: '#ffd98a' }, z: -b.z + 20 }); }
-  // felinar
-  R.cyl([-1.25 - 0, 0, -1.3], .04, 2.7, '#2b2b36', {}); R.capsule([-1.25, 2.7, -1.3], [-1.0, 2.78, -1.3], .03, .03, '#2b2b36', {});
+  R.cyl([-1.25, 0, -1.3], .04, 2.7, '#2b2b36', {}); R.capsule([-1.25, 2.7, -1.3], [-1.0, 2.78, -1.3], .03, .03, '#2b2b36', {});
   if (night) glowLamp(E, -.98, 2.72, -1.3, .1, '#ffe9a8');
-  // mașină
   const cx = -9 + ((t * 2.8 + D.car.off) % 18), cz = -3.6;
   R.box([cx, .42, cz], [1.7, .42, .8], D.car.col, { z: -cz + 3 }); R.box([cx - .1, .8, cz], [.95, .38, .72], shade(D.car.col, .1), { z: -cz + 3 });
   for (const wx of [-.55, .55]) for (const wz of [-.4, .4]) R.sphere([cx + wx, .2, cz + wz], .2, '#16161d', { flat: true });
   R.sphere([cx + .88, .45, cz], .08, '#fff7c0', { flat: true, glow: night ? 9 : 2, glowCol: '#fff3a0' });
   if (night) motes(E, { col: '#ffe9a8', a: .35, n: 18, dy: -.15, size: 1.2 });
 };
-/* ---------- PLAJĂ ---------- */
 SETS.beach = E => {
-  const { R, c, W, H, t } = E, D = E.data; skyBase(E, E.time);
+  const { R, c, W, H, t } = E; skyBase(E, E.time);
   const shore = Math.round(E.cam.project([0, 0, -11]).y), hy = E.hy;
   let g = c.createLinearGradient(0, hy, 0, shore); g.addColorStop(0, '#1b83b8'); g.addColorStop(1, '#46cbdc'); c.fillStyle = g; c.fillRect(0, hy, W, shore - hy);
   c.lineWidth = 2; for (let i = 0; i < 9; i++) { const y = hy + (shore - hy) * (i + 1) / 10; c.strokeStyle = `rgba(255,255,255,${.12 + i * .02})`; c.beginPath(); for (let x = 0; x <= W; x += 8) { const yy = y + Math.sin(x * (.02 + i * .004) + t * (1.6 + i * .15) + i) * (1.5 + i * .5); x ? c.lineTo(x, yy) : c.moveTo(x, yy); } c.stroke(); }
   c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, shore - 3 + Math.sin(t * 2) * 2, W, 4);
   g = c.createLinearGradient(0, shore, 0, H); g.addColorStop(0, '#e9cf9a'); g.addColorStop(1, '#bf9558'); c.fillStyle = g; c.fillRect(0, shore, W, H - shore);
-  c.fillStyle = 'rgba(120,90,50,.25)'; c.fillRect(0, shore + 2, W, 10);
   palm(E, -1.5, -1.9, 3.1, .5); palm(E, 1.95, -4, 3.7, -.5); palm(E, -3.5, -6, 3.3, .4);
   R.cyl([1.15, 0, -1.4], .03, 1.8, '#eee', {}); R.cyl([1.15, 1.75, -1.4], .95, .38, '#e8453c', { cone: true });
   R.sphere([.85 + Math.sin(t) * .1, .22 + Math.abs(Math.sin(t * 3)) * .55, .9], .2, '#f5f5f5', { outline: '#e8453c' });
   R.box([-.9, .02, .5], [.9, .04, .5], '#ffcf40', { ry: .4 });
-  for (let i = 0; i < 4; i++) { const x = ((t * 40 + i * 190) % (W + 100)) - 50, y = H * .12 + i * 28 + Math.sin(t * 2 + i) * 6; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 14, y + Math.sin(t * 6 + i) * 5); c.quadraticCurveTo(x - 6, y - 8, x, y); c.quadraticCurveTo(x + 6, y - 8, x + 14, y + Math.sin(t * 6 + i) * 5); c.stroke(); }
 };
-/* ---------- LABORATOR ---------- */
 SETS.lab = E => {
-  const { R, c, W, H, t } = E, D = E.data;
+  const { R, t } = E, D = E.data;
   indoor(E, { wall: ['#14303a', '#2b6070'], floor: ['#9fb2bd', '#4a5966'], wz: -3.2, pattern: 'tiles', tiles: true, rim: '#7fe7ff' });
   if (!D.f) { const r = E.rand; D.f = Array.from({ length: 14 }, (_, i) => ({ x: -2.3 + (i % 7) * .75 + r() * .1, y: i < 7 ? 1.25 : 2.1, h: .28 + r() * .16, col: ['#46e08b', '#ff6fae', '#6fb6ff', '#ffd23f', '#b57bff'][Math.floor(r() * 5)], ph: r() * 6 })); }
   for (const y of [1.2, 2.05]) R.box([0, y - .03, -3.05], [5.4, .06, .4], '#6b4a2b', { z: 12 });
-  for (const f of D.f) {
-    R.cyl([f.x, f.y, -3.0], .1, f.h, 'rgba(180,220,230,1)', { open: true, zb: 0 }); R.cyl([f.x, f.y, -3.0], .085, f.h * (.5 + .1 * Math.sin(t * 2 + f.ph)), f.col, { topCol: shade(f.col, .4) });
-    R.sphere([f.x + Math.sin(t * 3 + f.ph) * .02, f.y + f.h * .6 + ((t * .3 + f.ph) % 1) * .18, -3.0], .015, '#fff', { flat: true });
-  }
+  for (const f of D.f) { R.cyl([f.x, f.y, -3.0], .1, f.h, 'rgba(180,220,230,1)', { open: true, zb: 0 }); R.cyl([f.x, f.y, -3.0], .085, f.h * (.5 + .1 * Math.sin(t * 2 + f.ph)), f.col, { topCol: shade(f.col, .4) }); }
   R.box([1.25, .45, -1.5], [1.5, .9, .8], '#9a7a56', {}); R.box([1.25, .92, -1.5], [1.6, .06, .9], '#d9d3c4', {});
-  R.cyl([1.0, .95, -1.5], .12, .32, '#6bffb0', { topCol: '#c8ffe2' }); R.sphere([1.0, 1.35, -1.5], .05, '#c8ffe2', { flat: true, glow: 6, glowCol: '#6bffb0' });
-  R.sphere([1.45, 1.1, -1.5], .15, '#ff6fae', { flat: true, glow: 4, glowCol: '#ff6fae' });
   R.box([-1.1, 1.3, -3.1], [1.5, 1.0, .05], '#f3f3f3', { z: 11 });
   R.label([-1.1, 1.42, -3.06], 'E = mc²', .2, { col: '#2b3550', font: TEXT_FONT, weight: '800', zb: -8 });
-  R.label([-1.1, 1.12, -3.06], '∑ ΔH → ☢', .16, { col: '#c0392b', font: TEXT_FONT, weight: '800', zb: -8 });
-  const sw = Math.sin(t * 1.2) * .15; glowLamp(E, sw, 3.0, -1, .13, '#fff2c0');
+  glowLamp(E, Math.sin(t * 1.2) * .15, 3.0, -1, .13, '#fff2c0');
   motes(E, { col: '#7fe7ff', a: .35, n: 20, dy: -.12, size: 1.2 });
 };
-/* ---------- STADION ---------- */
 SETS.stadium = E => {
   const { R, c, W, H, t } = E, D = E.data;
   skyBase(E, E.time === 'day' ? 'day' : 'night'); ground(E, '#b0452e', '#6d2a1e', .2); E.rim = '#ffd7a0';
-  for (let k = 0; k < 2; k++) { const x0 = W * (.2 + k * .6), sw = Math.sin(t * .9 + k * 2) * W * .18; const g = c.createLinearGradient(x0, 0, x0 + sw, E.hy); g.addColorStop(0, 'rgba(255,250,220,.35)'); g.addColorStop(1, 'rgba(255,250,220,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x0 - 14, 0); c.lineTo(x0 + 14, 0); c.lineTo(x0 + sw + 120, E.hy + 20); c.lineTo(x0 + sw - 120, E.hy + 20); c.closePath(); c.fill(); }
   zlines(E, [-1.8, -3.2, -4.6, -6], -30, 30, '#fff', 3, .8); xlines(E, [-2.5, 2.5], -1.8, -6, '#fff', 3, .35);
   R.box([0, 1.6, -10.5], [18, 3.2, .5], '#1c1f33', { z: 40 });
-  for (let row = 0; row < 4; row++) for (let i = -7; i <= 7; i++) {
-    const x = i * .62 + (row % 2) * .3, up = Math.max(0, Math.sin(t * 5 + i * 1.7 + row)) * .09;
-    R.sphere([x, .8 + row * .55 + up, -8.6 - row * .5], .15, ['#171a2a', '#262944', '#2a1d2e'][(i + row + 9) % 3], { rim: '#ffd7a0' });
-    if ((i + row) % 3 === 0) R.capsule([x, .7 + row * .55, -8.6 - row * .5], [x + .05, 1.15 + row * .55 + up * 3, -8.6 - row * .5], .04, .04, '#171a2a', {});
-  }
   if (E.action === 'celebrate') { if (!D.cf) { const r = E.rand; D.cf = Array.from({ length: 50 }, () => ({ x: r() * W, y: r() * H, v: .5 + r(), col: ['#ffd23f', '#ff4d6d', '#4dd2ff', '#7cfc8a'][Math.floor(r() * 4)], a: r() * 6 })); } for (const p of D.cf) { c.save(); c.translate(p.x + Math.sin(t * 2 + p.a) * 20, (p.y + t * 160 * p.v) % H); c.rotate(t * 4 + p.a); c.fillStyle = p.col; c.fillRect(-4, -2, 8, 4); c.restore(); } }
 };
-/* ---------- CASĂ ---------- */
 SETS.home = E => {
-  const { R, c, W, H, t } = E, D = E.data, night = E.time === 'night';
+  const { R, c, W, H, t } = E, night = E.time === 'night';
   indoor(E, { wall: night ? ['#2b1f3a', '#4a3350'] : ['#7a4b3d', '#a3715a'], floor: ['#9b6a43', '#5a3a22'], wz: -3.2, pattern: 'stripes', planks: true, rim: '#ffbf80' });
   const wq = wallRect(E, -1.9, 1.0, -.4, 2.7, -3.15);
-  if (wq) { c.save(); c.beginPath(); c.moveTo(wq[0].x, wq[0].y); wq.slice(1).forEach(p => c.lineTo(p.x, p.y)); c.closePath(); c.clip(); const g = c.createLinearGradient(0, wq[3].y, 0, wq[0].y); const K = SKY[E.time] || SKY.day; g.addColorStop(0, K.top); g.addColorStop(1, K.hor); c.fillStyle = g; c.fillRect(wq[0].x - 5, wq[3].y - 5, 400, 500); if (night) { c.fillStyle = '#fff'; for (let i = 0; i < 10; i++) c.fillRect(wq[3].x + hash(i, 4) * 150, wq[3].y + hash(i, 8) * 100, 2, 2); c.fillStyle = '#e8eeff'; c.beginPath(); c.arc(wq[3].x + 110, wq[3].y + 48, 18, 0, TAU); c.fill(); } c.restore(); c.strokeStyle = '#f3ead8'; c.lineWidth = 9; c.beginPath(); c.moveTo(wq[0].x, wq[0].y); wq.slice(1).forEach(p => c.lineTo(p.x, p.y)); c.closePath(); c.stroke(); }
-  R.box([-2.15, 1.85, -3.1], [.4, 1.9, .15], '#b0413e', {}); R.box([-.2, 1.85, -3.1], [.4, 1.9, .15], '#b0413e', {});
-  R.box([1.55, .3, -2.0], [1.9, .45, .9], '#4a5d8f', {}); R.box([1.55, .75, -2.4], [1.9, .6, .25], '#3e4f7c', {}); R.box([.7, .55, -2.0], [.25, .35, .9], '#3e4f7c', {}); R.box([2.4, .55, -2.0], [.25, .35, .9], '#3e4f7c', {});
-  R.sphere([1.4, .62, -1.9], .18, '#f2c14e', {}); R.sphere([1.85, .62, -1.9], .18, '#e86a5e', {});
-  R.cyl([-2.4, 0, -1.5], .15, .12, '#2b2b36', {}); R.cyl([-2.4, .1, -1.5], .02, 1.55, '#2b2b36', {}); R.cyl([-2.4, 1.6, -1.5], .26, .3, '#ffe0a0', { rt: .14, topCol: '#fff4d0' }); glowLamp(E, -2.4, 1.7, -1.5, .1, '#ffe7a8');
-  R.cyl([2.3, 0, -3.0], .2, .35, '#b4623d', {}); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; R.capsule([2.3, .4, -3.0], [2.3 + Math.cos(a) * .35 + Math.sin(t + i) * .03, .95, -3.0 + Math.sin(a) * .1], .04, .015, '#3fa356', {}); }
-  R.box([.7, 2.45, -3.12], [.5, .5, .04], '#f3ead8', {}); R.label([.7, 2.45, -3.08], '🕒', .3, { zb: -5 });
-  R.box([-2.0, 2.65, -3.12], [.55, .42, .04], '#8a5a3a', {}); R.label([-2.0, 2.65, -3.08], '🖼', .3, { zb: -5 });
+  if (wq) { c.save(); c.beginPath(); c.moveTo(wq[0].x, wq[0].y); wq.slice(1).forEach(p => c.lineTo(p.x, p.y)); c.closePath(); c.clip(); const g = c.createLinearGradient(0, wq[3].y, 0, wq[0].y); const K = SKY[E.time] || SKY.day; g.addColorStop(0, K.top); g.addColorStop(1, K.hor); c.fillStyle = g; c.fillRect(wq[0].x - 5, wq[3].y - 5, 400, 500); c.restore(); c.strokeStyle = '#f3ead8'; c.lineWidth = 9; c.beginPath(); c.moveTo(wq[0].x, wq[0].y); wq.slice(1).forEach(p => c.lineTo(p.x, p.y)); c.closePath(); c.stroke(); }
+  R.box([1.55, .3, -2.0], [1.9, .45, .9], '#4a5d8f', {}); R.box([1.55, .75, -2.4], [1.9, .6, .25], '#3e4f7c', {});
+  R.label([.7, 2.45, -3.08], '🕒', .3, { zb: -5 });
   motes(E, { col: '#ffe7a8', a: .25, n: 16, dy: -.08, size: 1.1 });
 };
-/* ---------- NATURĂ / MUNTE ---------- */
 SETS.nature = E => {
-  const { R, c, W, H, t } = E, D = E.data, K = SKY[E.time] || SKY.day, mt = E.set === 'mountain', sc = E.scroll || 0;
+  const { R, W, H } = E, D = E.data, K = SKY[E.time] || SKY.day, mt = E.set === 'mountain', sc = E.scroll || 0;
   skyBase(E, E.time);
   layer(E, { kind: 'peak', amp: H * (mt ? .26 : .12), col: mix(K.fog, '#2a3d6b', .45), par: .1, seed: 5, cap: mt, cell: 170 });
   layer(E, { kind: 'hill', amp: H * .1, col: mix(K.fog, '#2f6b4a', .55), par: .22, seed: 12, off: .005 });
   layer(E, { kind: 'trees', amp: H * .07, col: mix(K.fog, '#1f4d34', .7), par: .36, seed: 4, off: .015, cell: 90 });
   ground(E, '#4a9a50', '#245a33', .4);
-  gband(E, -9, -2.5, '#6bb05a', .35); grect(E, -.8, .8, -12, 4, '#b79566', .55);
-  if (!D.t) { const r = E.rand; D.t = Array.from({ length: 12 }, (_, i) => ({ x: -9 + i * 1.7 + r(), z: -2.5 - r() * 7, h: 1.6 + r() * 1.6, col: ['#2f8f46', '#3aa356', '#237a3d'][i % 3] })); D.fl = Array.from({ length: 26 }, () => ({ x: -3 + r() * 6, z: -1.5 + r() * 5, col: ['#ff6fae', '#ffd23f', '#fff', '#ff9f45'][Math.floor(r() * 4)] })); }
+  if (!D.t) { const r = E.rand; D.t = Array.from({ length: 12 }, (_, i) => ({ x: -9 + i * 1.7 + r(), z: -2.5 - r() * 7, h: 1.6 + r() * 1.6, col: ['#2f8f46', '#3aa356', '#237a3d'][i % 3] })); }
   for (const tr of D.t) tree(E, wrap(tr.x - sc * 1.0, 18), tr.z, tr.h, tr.col, .08);
-  for (const f of D.fl) { const x = wrap(f.x - sc, 8); R.sphere([x, .06, f.z], .045, f.col, { flat: true }); }
-  for (let i = 0; i < 3; i++) R.label([Math.sin(t * .7 + i * 2) * 1.6, 1.0 + Math.sin(t * 2 + i) * .3 + i * .3, -1 - i * .6], '🦋', .16, { zb: 0 });
-  for (let i = 0; i < 3; i++) { const x = ((t * 55 + i * 230) % (W + 80)) - 40, y = H * .1 + i * 30; c.strokeStyle = '#222'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 10, y + Math.sin(t * 7 + i) * 4); c.quadraticCurveTo(x - 4, y - 7, x, y); c.quadraticCurveTo(x + 4, y - 7, x + 10, y + Math.sin(t * 7 + i) * 4); c.stroke(); }
 };
 SETS.mountain = SETS.nature;
-/* ---------- SPAȚIU ---------- */
 SETS.space = E => {
   const { R, c, W, H, t } = E, D = E.data; E.hy = H * .5; E.rim = '#b9a6ff'; E.sky = { fog: '#1a0b3a' };
   let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05030f'); g.addColorStop(.6, '#150a33'); g.addColorStop(1, '#2a0f4a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   if (!D.s) { const r = E.rand; D.s = { st: Array.from({ length: 140 }, () => ({ x: r() * W * 1.3, y: r() * H, r: .6 + r() * 1.8, ph: r() * 6, k: .02 + r() * .1 })), ast: Array.from({ length: 7 }, () => ({ x: r() * 20 - 10, y: .3 + r() * 3, z: -2 - r() * 8, r: .12 + r() * .3, v: .2 + r() * .5 })) }; }
-  for (const [x, y, col, rad] of [[.2, .22, '#7b3fe4', .55], [.85, .6, '#e83f8f', .5], [.4, .85, '#2f9fd8', .45]]) { const gx = x * W - E.par * .2, gy = y * H, gg = c.createRadialGradient(gx, gy, 0, gx, gy, rad * W); gg.addColorStop(0, rgb(col, .32)); gg.addColorStop(1, rgb(col, 0)); c.fillStyle = gg; c.fillRect(0, 0, W, H); }
   for (const s of D.s.st) { c.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * 1.4 + s.ph)); c.fillStyle = '#fff'; c.fillRect(((s.x - E.par * s.k) % W + W) % W, s.y, s.r, s.r); } c.globalAlpha = 1;
-  const px = W * .75 - E.par * .1, py = H * .2, pr = W * .2; c.save(); c.beginPath(); c.arc(px, py, pr, 0, TAU); c.clip();
-  g = c.createLinearGradient(px - pr, py - pr, px + pr, py + pr); g.addColorStop(0, '#f4a259'); g.addColorStop(1, '#8e3b5e'); c.fillStyle = g; c.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-  c.fillStyle = 'rgba(255,230,190,.25)'; for (let i = 0; i < 6; i++) c.fillRect(px - pr, py - pr + i * pr * .36 + Math.sin(t * .5 + i) * 3, pr * 2, pr * .14);
-  g = c.createRadialGradient(px - pr * .4, py - pr * .4, pr * .2, px, py, pr * 1.1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,0,30,.7)'); c.fillStyle = g; c.fillRect(px - pr, py - pr, pr * 2, pr * 2); c.restore();
-  c.strokeStyle = 'rgba(255,225,190,.55)'; c.lineWidth = 7; c.beginPath(); c.ellipse(px, py, pr * 1.55, pr * .32, -.35, Math.PI, TAU); c.stroke();
   for (const a of D.s.ast) R.sphere([wrap(a.x - t * a.v, 20), a.y + Math.sin(t * .8 + a.x) * .15, a.z], a.r, '#8d8aa8', { rim: '#b9a6ff' });
-  const gp = E.cam.project([0, 0, 0]); if (gp) { c.strokeStyle = 'rgba(120,230,255,.7)'; c.lineWidth = 3; c.beginPath(); c.ellipse(gp.x, gp.y, gp.s * .8, gp.s * .2, 0, 0, TAU); c.stroke(); c.strokeStyle = `rgba(120,230,255,${.5 - (t % 1.5) / 3})`; c.beginPath(); c.ellipse(gp.x, gp.y, gp.s * (.8 + (t % 1.5) * .5), gp.s * (.2 + (t % 1.5) * .12), 0, 0, TAU); c.stroke(); }
   E.floatY = .1 + .05 * Math.sin(t * 1.6);
 };
-/* ---------- BIROU ---------- */
 SETS.office = E => {
-  const { R, c, W, H, t } = E, D = E.data;
+  const { R, t } = E;
   indoor(E, { wall: ['#26334d', '#3d5278'], floor: ['#6c7487', '#383d4a'], wz: -3.2, pattern: 'tiles', rim: '#9fc8ff' });
-  const wq = wallRect(E, -2.0, 1.0, .6, 3.0, -3.15);
-  if (wq) { c.save(); c.beginPath(); c.moveTo(wq[0].x, wq[0].y); wq.slice(1).forEach(p => c.lineTo(p.x, p.y)); c.closePath(); c.clip(); const g = c.createLinearGradient(0, wq[3].y, 0, wq[0].y); g.addColorStop(0, '#0d1230'); g.addColorStop(1, '#40407a'); c.fillStyle = g; c.fillRect(0, wq[3].y - 5, W, 500); for (let i = 0; i < 9; i++) { const bx = wq[3].x + i * 22, bh = 40 + hash(i, 3) * 90; c.fillStyle = '#10152e'; c.fillRect(bx, wq[0].y - bh, 18, bh); c.fillStyle = '#ffd98a'; for (let k = 0; k < 8; k++) if (hash(i * 9 + k, 2) > .5) c.fillRect(bx + 3 + (k % 2) * 8, wq[0].y - bh + 6 + Math.floor(k / 2) * 12, 4, 5); } c.restore(); c.strokeStyle = '#1b2236'; c.lineWidth = 7; c.beginPath(); c.moveTo(wq[0].x, wq[0].y); wq.slice(1).forEach(p => c.lineTo(p.x, p.y)); c.closePath(); c.stroke(); }
-  R.box([1.2, .74, -1.7], [2.0, .07, .85], '#c9a46b', {}); for (const [x, z] of [[.3, -1.4], [2.1, -1.4], [.3, -2.0], [2.1, -2.0]]) R.box([x, .36, z], [.06, .72, .06], '#4a4f5e', {});
-  const tick = Math.floor(t * 3);
+  R.box([1.2, .74, -1.7], [2.0, .07, .85], '#c9a46b', {});
   R.box([.8, 1.1, -1.9], [.7, .45, .05], '#12161f', { z: 8 }); R.box([.8, 1.1, -1.86], [.62, .37, .02], '#4fb6ff', { z: 7 });
-  R.box([1.65, 1.1, -1.9], [.7, .45, .05], '#12161f', { z: 8 }); R.box([1.65, 1.1, -1.86], [.62, .37, .02], tick % 2 ? '#7cfc8a' : '#4fb6ff', { z: 7 });
-  for (let i = 0; i < 4; i++) R.box([.8 - .2 + (i % 2) * .05, 1.2 - i * .08, -1.84], [.2 + hash(i + tick % 3, 1) * .2, .015, .01], '#e8f6ff', { z: 6 });
-  R.cyl([-.8, 0, -.5], .04, .45, '#2b2f3d', {}); R.box([-.8, .55, -.5], [.55, .08, .5], '#3a3f55', {}); R.box([-.8, .95, -.8], [.55, .75, .1], '#3a3f55', {});
-  R.cyl([-2.1, 0, -2.5], .22, .4, '#a85d3a', {}); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; R.capsule([-2.1, .4, -2.5], [-2.1 + Math.cos(a) * .35, 1.0 + Math.sin(t + i) * .03, -2.5 + Math.sin(a) * .15], .045, .015, '#3fa356', {}); }
   for (let i = 0; i < 3; i++) glowLamp(E, -1 + i * 1.2, 3.3, -1.3, .1, '#eaf3ff');
   motes(E, { col: '#9fc8ff', a: .25, n: 14, dy: -.05, size: 1 });
 };
-/* ---------- CASTEL / ISTORIE ---------- */
 SETS.castle = E => {
-  const { R, c, W, H, t } = E, D = E.data, K = SKY[E.time] || SKY.sunset;
+  const { R, W, H, t } = E, K = SKY[E.time] || SKY.sunset;
   skyBase(E, E.time); layer(E, { kind: 'peak', amp: H * .18, col: mix(K.fog, '#3a2a5a', .5), par: .1, seed: 2 });
   layer(E, { kind: 'hill', amp: H * .08, col: mix(K.fog, '#2e5a3a', .6), par: .22, seed: 8 });
-  ground(E, '#4a8a46', '#25502f', .4); grect(E, -.9, .9, -12, 4, '#b79a6a', .5);
-  const z = -8.5; R.box([0, 1.6, z], [3.4, 3.2, 1.6], '#b8a98a', { z: -z + 8, win: { cols: 3, rows: 3, seed: 5, prob: .5, lit: '#ffcf70' } });
-  for (const sx of [-2.4, 2.4]) { R.cyl([sx, 0, z], .75, 4.2, '#c4b594', {}); R.cyl([sx, 4.1, z], 1.0, 1.4, '#b33a3a', { cone: true }); const f = Math.sin(t * 4 + sx) * .1; R.poly([[sx, 5.5, z], [sx + .6 + f, 5.35, z], [sx + .02, 5.15, z]], '#ffd23f', { z: -z + 3 }); R.cyl([sx, 5.5, z], .015, .25, '#333', {}); }
-  for (let i = -7; i <= 7; i++) R.box([i * .22, 3.3, z + .1], [.14, .22, .3], '#b8a98a', { z: -z + 6 }); R.box([0, .8, z + .85], [.8, 1.6, .1], '#3a2a1f', { z: -z + 5 });
-  for (const x of [-1.5, 1.5]) { R.cyl([x, 0, -1.5], .04, 1.2, '#4a3a2a', {}); const f = 1 + .25 * Math.sin(t * 14 + x); R.sphere([x, 1.3, -1.5], .11 * f, '#ffb13b', { flat: true, glow: 7, glowCol: '#ff8a1f' }); }
+  ground(E, '#4a8a46', '#25502f', .4);
+  const z = -8.5; R.box([0, 1.6, z], [3.4, 3.2, 1.6], '#b8a98a', { z: -z + 8 });
+  for (const sx of [-2.4, 2.4]) { R.cyl([sx, 0, z], .75, 4.2, '#c4b594', {}); R.cyl([sx, 4.1, z], 1.0, 1.4, '#b33a3a', { cone: true }); }
   motes(E, { col: '#ffb13b', a: .5, n: 12, dy: -.3, size: 1.1 });
 };
-/* ---------- CORP UMAN ---------- */
 SETS.body = E => {
   const { R, c, W, H, t } = E, D = E.data, pulse = 1 + .03 * Math.max(0, Math.sin(t * 7.5)) ** 3; E.hy = H * .5; E.rim = '#ffb0c0'; E.sky = { fog: '#7a1f33' };
   let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5a0f24'); g.addColorStop(.5, '#b83a55'); g.addColorStop(1, '#6a1a2e'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = 'rgba(255,170,190,.1)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(W * (.1 + i * .22) - E.par * .1, H * (.3 + .1 * Math.sin(t * .5 + i)), W * .2 * pulse, 0, TAU); c.fill(); }
-  c.fillStyle = '#7a1930'; c.beginPath(); c.moveTo(0, 0); for (let x = 0; x <= W; x += 10) c.lineTo(x, H * .12 + Math.sin(x * .02 + t * 1.2) * 14 + Math.sin(x * .05 + t) * 5); c.lineTo(W, 0); c.fill();
-  const gy = Math.round(E.cam.project([0, 0, -6]).y); g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, '#d96a7e'); g.addColorStop(1, '#6e1c30'); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 10) c.lineTo(x, gy + Math.sin(x * .03 + t * .8) * 9); c.lineTo(W, H); c.fill();
-  if (!D.c) { const r = E.rand; D.c = Array.from({ length: 16 }, () => ({ x: r() * 14 - 7, y: .4 + r() * 2.6, z: -1.5 - r() * 5, v: .4 + r() * .7, w: r() > .8, ph: r() * 6 })); D.v = Array.from({ length: 10 }, (_, i) => ({ x: -4 + i * .85, z: -2 - (i % 3) * 1.4 })); }
-  for (const v of D.v) R.capsule([v.x, 0, v.z], [v.x + Math.sin(t * 1.5 + v.x) * .12, .6 + (v.z % 2) * .1, v.z], .09, .07, '#e88a9a', { rim: '#ffd0d8' });
-  for (const k of D.c) {
-    const x = wrap(k.x - t * k.v, 14), y = k.y + Math.sin(t * 1.3 + k.ph) * .15, q = E.cam.project([x, y, k.z]);
-    if (q) R.push(q.z, () => { const rr = (k.w ? .2 : .26) * q.s; c.save(); c.translate(q.x, q.y); c.rotate(t * .8 + k.ph); c.scale(1, k.w ? 1 : .82 + .18 * Math.sin(t * 1.6 + k.ph)); c.fillStyle = k.w ? '#f4e9e1' : '#d62f45'; c.beginPath(); c.arc(0, 0, rr, 0, TAU); c.fill(); c.fillStyle = k.w ? '#cdbfb6' : '#9d1c30'; c.beginPath(); c.arc(0, 0, rr * .5, 0, TAU); c.fill(); c.restore(); });
-  }
-  motes(E, { col: '#ffd0d8', a: .4, n: 22, dx: -.25, size: 1.4 });
+  if (!D.c) { const r = E.rand; D.c = Array.from({ length: 16 }, () => ({ x: r() * 14 - 7, y: .4 + r() * 2.6, z: -1.5 - r() * 5, v: .4 + r() * .7, ph: r() * 6 })); }
+  for (const k of D.c) R.sphere([wrap(k.x - t * k.v, 14), k.y + Math.sin(t * 1.3 + k.ph) * .15, k.z], .22 * pulse, '#d62f45', { rim: '#ffd0d8' });
 };
-/* ---------- BANI ---------- */
 SETS.money = E => {
-  const { R, c, W, H, t } = E, D = E.data;
+  const { R, t } = E, D = E.data;
   indoor(E, { wall: ['#0f2a1d', '#1e5a3b'], floor: ['#274b36', '#0f2419'], wz: -3.2, pattern: 'tiles', tiles: true, rim: '#ffd86b' });
-  const q = E.cam.project([0, 2.0, -3.1]); if (q) { const r = 1.25 * q.s; c.fillStyle = '#9ea7b3'; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.fill(); c.fillStyle = '#6e7783'; c.beginPath(); c.arc(q.x, q.y, r * .86, 0, TAU); c.fill(); c.strokeStyle = '#d7dde5'; c.lineWidth = 6; c.beginPath(); for (let i = 0; i < 3; i++) { const a = t * .5 + i * TAU / 3; c.moveTo(q.x, q.y); c.lineTo(q.x + Math.cos(a) * r * .6, q.y + Math.sin(a) * r * .6); } c.stroke(); c.fillStyle = '#d7dde5'; c.beginPath(); c.arc(q.x, q.y, r * .13, 0, TAU); c.fill(); for (let i = 0; i < 10; i++) { c.fillStyle = '#c3cad3'; c.beginPath(); c.arc(q.x + Math.cos(i / 10 * TAU) * r * .93, q.y + Math.sin(i / 10 * TAU) * r * .93, r * .04, 0, TAU); c.fill(); } }
-  for (let i = 0; i < 6; i++) { const h = [.5, .8, 1.1, 1.5, 1.9, 2.4][i] * easeOut(clamp(t / 1.4 - i * .13, 0, 1)); if (h > .02) R.box([-1.7 + i * .55, h / 2, -2.6], [.4, h, .4], '#e8b830', { z: 6 }); }
-  if (!D.k) { const r = E.rand; D.k = Array.from({ length: 6 }, () => ({ x: -2 + r() * 4, z: -1 - r() * 1.4, n: 3 + Math.floor(r() * 5) })); D.co = Array.from({ length: 12 }, () => ({ x: -1.6 + r() * 3.2, v: .7 + r(), ph: r() * 6, z: -1 - r() * 1.5 })); }
+  if (!D.k) { const r = E.rand; D.k = Array.from({ length: 6 }, () => ({ x: -2 + r() * 4, z: -1 - r() * 1.4, n: 3 + Math.floor(r() * 5) })); }
   for (const s of D.k) for (let i = 0; i < s.n; i++) R.cyl([s.x, i * .08, s.z], .17, .07, '#f2c230', { topCol: '#ffe27a' });
-  for (const k of D.co) { const y = 3.2 - ((t * k.v + k.ph) % 3.2); R.sphere([k.x + Math.sin(t * 2 + k.ph) * .12, y, k.z], .1, '#f2c230', { rim: '#fff0a0' }); }
   R.label([1.55, 2.6 + Math.sin(t * 2) * .08, -1.2], '$', .6, { col: '#ffd23f', stroke: '#6b4a00', font: TEXT_FONT, weight: '900', zb: -4 });
-  motes(E, { col: '#ffe27a', a: .4, n: 18, dy: -.2, size: 1.2 });
 };
-/* ---------- ȘCOALĂ ---------- */
 SETS.school = E => {
-  const { R, c, W, H, t } = E, D = E.data;
-  indoor(E, { wall: ['#6b8a6f', '#8fad8a'], floor: ['#b48b5e', '#6e4f33'], wz: -3.2, pattern: null, planks: true, rim: '#ffe0a8' });
+  const { R, t } = E;
+  indoor(E, { wall: ['#6b8a6f', '#8fad8a'], floor: ['#b48b5e', '#6e4f33'], wz: -3.2, planks: true, rim: '#ffe0a8' });
   R.box([0, 1.7, -3.1], [3.4, 1.85, .1], '#6b4a2b', { z: 12 }); R.box([0, 1.7, -3.03], [3.2, 1.65, .05], '#1f4a3a', { z: 11 });
-  const lines = ['E = mc²', '2 + 2 = 4', 'a² + b² = c²', 'H₂O'], shown = Math.min(lines.length, 1 + Math.floor(t / 1.1));
-  for (let i = 0; i < shown; i++) R.label([-.4 + (i % 2) * .4, 2.25 - i * .38, -2.98], lines[i], .26, { col: '#f4f4ea', font: '"Bradley Hand","Segoe Print","Comic Sans MS",cursive', weight: '700', zb: -9 });
-  for (const x of [-1.5, 1.5]) { R.box([x, .72, -1.7], [.9, .06, .6], '#c59a64', {}); for (const [dx, dz] of [[-.4, -.25], [.4, -.25], [-.4, .25], [.4, .25]]) R.box([x + dx, .35, -1.7 + dz], [.05, .7, .05], '#4a4f5e', {}); R.box([x - .15, .78, -1.75], [.35, .05, .25], '#e8453c', { ry: .3 }); }
-  R.cyl([-2.3, 0, -2.4], .12, .6, '#4a3a2a', {}); R.sphere([-2.3, .85, -2.4], .28, '#2f72e0', { rim: '#9fc8ff' });
-  R.label([-2.3, .85, -2.12], '🌍', .5, { zb: -.2 });
-  for (let i = 0; i < 4; i++) R.box([2.3, .1 + i * .13, -2.4], [.5 - i * .03, .12, .35], ['#c0392b', '#2f72e0', '#2f9e62', '#e0b020'][i], { ry: i * .2 });
-  R.box([2.1, 2.9, -3.1], [.5, .5, .06], '#f3ead8', {}); const a = t * 2; c.save(); const cp = E.cam.project([2.1, 2.9, -3.05]); if (cp) { c.strokeStyle = '#222'; c.lineWidth = 3; c.beginPath(); c.moveTo(cp.x, cp.y); c.lineTo(cp.x + Math.sin(a) * cp.s * .18, cp.y - Math.cos(a) * cp.s * .18); c.stroke(); c.beginPath(); c.moveTo(cp.x, cp.y); c.lineTo(cp.x + Math.sin(a / 12) * cp.s * .12, cp.y - Math.cos(a / 12) * cp.s * .12); c.stroke(); } c.restore();
+  R.label([-.2, 1.8, -2.98], 'H₂O · E=mc²', .24, { col: '#f4f4ea', font: TEXT_FONT, weight: '700', zb: -9 });
 };
-/* ---------- TEHNOLOGIE ---------- */
 SETS.tech = E => {
   const { R, c, W, H, t } = E, D = E.data; E.rim = '#4ff3ff'; E.sky = { fog: '#1b0b3a' };
   const hy = E.hy = Math.round(E.cam.project([0, 0, -300]).y);
   let g = c.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#05051a'); g.addColorStop(.6, '#2a0f5a'); g.addColorStop(1, '#c0307a'); c.fillStyle = g; c.fillRect(0, 0, W, hy + 2);
-  const sr = W * .22, sx = W / 2 - E.par * .1; c.save(); c.beginPath(); c.arc(sx, hy - sr * .45, sr, 0, TAU); c.clip(); g = c.createLinearGradient(0, hy - sr * 1.5, 0, hy); g.addColorStop(0, '#ffd23f'); g.addColorStop(1, '#ff3f8f'); c.fillStyle = g; c.fillRect(sx - sr, hy - sr * 1.5, sr * 2, sr * 1.6); c.fillStyle = '#2a0f5a'; for (let i = 0; i < 6; i++) c.fillRect(sx - sr, hy - sr * .8 + i * sr * .17, sr * 2, 3 + i * 2); c.restore();
-  layer(E, { kind: 'city', amp: H * .09, col: '#10052e', par: .15, seed: 21, lit: '#4ff3ff' });
   g = c.createLinearGradient(0, hy, 0, H); g.addColorStop(0, '#2a0f5a'); g.addColorStop(1, '#0a0420'); c.fillStyle = g; c.fillRect(0, hy, W, H - hy);
   const zs = []; for (let i = 0; i < 14; i++) zs.push(-((i * 1.2 + (t * 2) % 1.2)) + 3); zlines(E, zs, -40, 40, '#4ff3ff', 2, .55);
-  xlines(E, Array.from({ length: 17 }, (_, i) => -8 + i), -.2, -40, '#ff3fd0', 2, .45);
-  if (!D.q) { const r = E.rand; D.q = Array.from({ length: 6 }, (_, i) => ({ x: -2 + r() * 4, y: .8 + r() * 2.5, z: -1.5 - r() * 3, s: .2 + r() * .22, ph: r() * 6 })); D.d = Array.from({ length: 14 }, () => ({ x: r() * W, v: 60 + r() * 120, ph: r() * H })); }
+  if (!D.q) { const r = E.rand; D.q = Array.from({ length: 6 }, (_, i) => ({ x: -2 + r() * 4, y: .8 + r() * 2.5, z: -1.5 - r() * 3, s: .2 + r() * .22, ph: r() * 6 })); }
   for (const q of D.q) R.box([q.x, q.y + Math.sin(t + q.ph) * .15, q.z], [q.s, q.s, q.s], '#1d2f6b', { ry: t * .8 + q.ph, outline: '#4ff3ff' });
-  c.font = '16px monospace'; c.fillStyle = 'rgba(79,243,255,.35)'; for (const d of D.d) { const y = (d.ph + t * d.v) % H; for (let k = 0; k < 6; k++) { c.globalAlpha = 1 - k / 6; c.fillText(hash(Math.floor(t * 8) + k + d.x, 3) > .5 ? '1' : '0', d.x, y - k * 16); } } c.globalAlpha = 1;
-  R.poly([[-2.1, 1.4, -1.4], [-.9, 1.4, -1.4], [-.9, 2.8, -1.4], [-2.1, 2.8, -1.4]], '#0b2a5a', { alpha: .45, stroke: '#4ff3ff', z: 6 });
-  for (let i = 0; i < 4; i++) { const h = (.3 + hash(i + Math.floor(t * 2), 5) * .8) * .9; R.poly([[-2.0 + i * .27, 1.5, -1.38], [-1.82 + i * .27, 1.5, -1.38], [-1.82 + i * .27, 1.5 + h, -1.38], [-2.0 + i * .27, 1.5 + h, -1.38]], '#4ff3ff', { alpha: .8, z: 5.9 }); }
 };
-/* ---------- SUB APĂ ---------- */
 SETS.underwater = E => {
   const { R, c, W, H, t } = E, D = E.data; E.hy = H * .45; E.rim = '#9ff3ff'; E.sky = { fog: '#0f5a8a' };
   let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b8fc4'); g.addColorStop(.5, '#0d5c92'); g.addColorStop(1, '#06284a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 5; i++) { const x = W * (.1 + i * .22) + Math.sin(t * .6 + i) * 40 - E.par * .2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 60, 0); c.lineTo(x + 180 + Math.sin(t * .5 + i) * 30, H * .75); c.lineTo(x + 40, H * .75); c.closePath(); c.fill(); }
-  const gy = Math.round(E.cam.project([0, 0, -5]).y); g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, '#c9b27a'); g.addColorStop(1, '#6e5f3d'); c.fillStyle = g; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 12) c.lineTo(x, gy + Math.sin(x * .02) * 8); c.lineTo(W, H); c.fill();
-  if (!D.f) { const r = E.rand; D.f = Array.from({ length: 6 }, () => ({ y: .6 + r() * 2.6, z: -1 - r() * 5, v: .5 + r() * .8, col: ['#ff9f45', '#ffd23f', '#ff6fae', '#7cfc8a'][Math.floor(r() * 4)], ph: r() * 20, s: .18 + r() * .2 })); D.w = Array.from({ length: 9 }, (_, i) => ({ x: -3.5 + i * .85, z: -1.5 - (i % 3), h: .8 + (i % 4) * .3 })); D.b = Array.from({ length: 22 }, () => ({ x: r() * W, y: r() * H, v: 20 + r() * 50, s: 2 + r() * 6, ph: r() * 6 })); }
-  for (const w of D.w) { let p = [w.x, 0, w.z]; for (let i = 1; i <= 4; i++) { const q = [w.x + Math.sin(t * 1.4 + i * .7 + w.x) * .08 * i, w.h * i / 4, w.z]; R.capsule(p, q, .05, .045, '#2f9d5a', {}); p = q; } }
-  for (const f of D.f) { const x = wrap(f.ph + t * f.v, 12) * -1, q = E.cam.project([x, f.y + Math.sin(t * 2 + f.ph) * .1, f.z]); if (q) R.push(q.z, () => { const r = f.s * q.s; c.save(); c.translate(q.x, q.y); c.fillStyle = f.col; c.beginPath(); c.ellipse(0, 0, r, r * .55, 0, 0, TAU); c.fill(); c.beginPath(); c.moveTo(r * .8, 0); c.lineTo(r * 1.5, -r * .5 + Math.sin(t * 9 + f.ph) * r * .15); c.lineTo(r * 1.5, r * .5 + Math.sin(t * 9 + f.ph) * r * .15); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-r * .5, -r * .12, r * .15, 0, TAU); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(-r * .53, -r * .12, r * .07, 0, TAU); c.fill(); c.restore(); }); }
+  if (!D.b) { const r = E.rand; D.b = Array.from({ length: 22 }, () => ({ x: r() * W, y: r() * H, v: 20 + r() * 50, s: 2 + r() * 6, ph: r() * 6 })); }
   c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; for (const b of D.b) { const y = ((b.y - t * b.v) % H + H) % H; c.beginPath(); c.arc(b.x + Math.sin(t * 2 + b.ph) * 8, y, b.s, 0, TAU); c.stroke(); }
 };
-/* ---------- ABSTRACT (rezervă) ---------- */
 SETS.abstract = E => {
   const { R, c, W, H, t } = E; E.hy = H * .5; E.rim = '#ffd0a0'; E.sky = { fog: '#2b1b5a' };
   const K = SKY[E.time] || SKY.sunset; let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, K.top); g.addColorStop(.6, K.mid); g.addColorStop(1, '#241238'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(255,255,255,${.04 + i * .01})`; c.beginPath(); c.arc(W * (.15 + i * .17) + Math.sin(t * .6 + i) * 30 - E.par * .2, H * (.3 + .08 * Math.cos(t * .5 + i)), W * (.12 + i * .02), 0, TAU); c.fill(); }
-  ground(E, '#3a2250', '#150a28', .1); E.hy = Math.round(E.cam.project([0, 0, -300]).y); ground(E, '#3a2250', '#150a28', .1);
-  zlines(E, [-1, -2, -3.5, -5.5, -8], -30, 30, '#fff', 2, .12);
+  E.hy = Math.round(E.cam.project([0, 0, -300]).y); ground(E, '#3a2250', '#150a28', .1);
 };
 const SET_ALIAS = { oras: 'city', road: 'city', street: 'city', hospital: 'lab', science: 'lab', gym: 'stadium', sport: 'stadium', house: 'home', kitchen: 'home', forest: 'nature', park: 'nature', sea: 'beach', ocean: 'underwater', bank: 'money', finance: 'money', digital: 'tech', internet: 'tech', history: 'castle', medieval: 'castle', health: 'body', class: 'school', cosmos: 'space' };
 
@@ -916,25 +848,22 @@ const LBL = {
   camera: { push: 'Apropiere', pull: 'Depărtare', orbit: 'Rotire 3D', pan: 'Panoramare', static: 'Fixă' },
 };
 const HL_COLORS = ['#ffd23f', '#7cfc8a', '#ff9f45', '#ff7ab8', '#6fe7ff'];
-const S = { scenes: [], total: 0, playhead: 0, playing: false, recording: false, muted: false, idx: 0, fx: null, spoken: -1, title: '', opt: {} };
+const S = { scenes: [], total: 0, playhead: 0, playing: false, recording: false, muted: false, idx: 0, fx: null, spoken: -1, title: '', opt: {}, clipBuf: null, clipName: '' };
 
-/* =====================  DEMO  ===================== */
+/* =====================  DEMO INSPIRAT DE GARFIELD  ===================== */
 const DEMO = [
-  { narration: 'Ai mâncat bine, și brusc ți se închid ochii.', highlight: ['brusc', 'închid'], set: 'home', time: 'night', action: 'sad', camera: 'push', props: ['🍝', '😴'], bigProp: '🍝', sticker: 'ZZZ...' },
-  { narration: 'Toți zic că vina e a stomacului. Nu e chiar așa.', highlight: ['stomacului', 'Nu'], set: 'city', time: 'day', action: 'shrug', camera: 'orbit', props: ['🤷', '🥱'], bigProp: '🍽️', npc: 2 },
-  { narration: 'Corpul tău lucrează ca o fabrică: mănânci, și totul pornește.', highlight: ['fabrică', 'pornește'], set: 'body', time: 'day', action: 'present', camera: 'pan', props: ['🏭', '⚙️'], bigProp: '🍔' },
-  { narration: 'Insulina intră în scenă și duce zahărul din sânge în celule.', highlight: ['Insulina', 'zahărul'], set: 'lab', time: 'day', action: 'point', camera: 'push', props: ['🩸', '🧪'], bigProp: '💉' },
-  { narration: 'Odată cu zahărul, ajunge în creier un aminoacid: triptofanul.', highlight: ['creier', 'triptofanul'], set: 'body', time: 'day', action: 'think', camera: 'orbit', props: ['🧬', '🥚'], bigProp: '🧠', sticker: 'ATENȚIE!' },
-  { narration: 'Din el, creierul face serotonină și melatonină, hormonii somnului.', highlight: ['melatonină', 'somnului'], set: 'space', time: 'night', action: 'present', camera: 'pull', props: ['🌙', '✨'], bigProp: '😴' },
-  { narration: 'Practic, corpul tău apasă butonul de pauză pentru digestie.', highlight: ['butonul', 'pauză'], set: 'tech', time: 'night', action: 'angry', camera: 'push', props: ['⏸️', '💻'], bigProp: '⏯️', sticker: 'PAUZĂ!' },
-  { narration: 'Mai e și ritmul zilei: la prânz temperatura corpului scade ușor.', highlight: ['prânz', 'scade'], set: 'office', time: 'day', action: 'talk', camera: 'pan', props: ['⏰', '📉'], bigProp: '🌡️' },
-  { narration: 'Strămoșii noștri dormeau la amiază, iar corpul încă ține minte.', highlight: ['strămoșii', 'amiază'], set: 'castle', time: 'sunset', action: 'present', camera: 'orbit', props: ['🏺', '🔥'], bigProp: '🛌', npc: 3 },
-  { narration: 'Mesele grele, cu multe carbohidrați, fac somnul și mai puternic.', highlight: ['grele', 'carbohidrați'], set: 'home', time: 'day', action: 'scared', camera: 'push', props: ['🍝', '🍰'], bigProp: '🍕', sticker: 'BAM!' },
-  { narration: 'Soluția? Mănâncă ușor, bea apă și fă zece minute de mișcare.', highlight: ['Soluția', 'mișcare'], set: 'nature', time: 'day', action: 'run', camera: 'pan', props: ['🥗', '💧'], bigProp: '🏃' },
-  { narration: 'Sau fii serios: trage un pui de somn de douăzeci de minute.', highlight: ['somn', 'douăzeci'], set: 'beach', time: 'sunset', action: 'celebrate', camera: 'pull', props: ['☀️', '🏖️'], bigProp: '😴', sticker: 'SIESTA!' },
-  { narration: 'Atât. Acum știi de ce îți cade fața în farfurie la prânz.', highlight: ['Acum', 'farfurie'], set: 'space', time: 'night', action: 'wave', camera: 'orbit', props: ['✨', '🌙'], bigProp: '🍽️' },
+  { narration: 'Am mâncat bine, s-a făcut cald și brusc mi se închid ochii. Lunea? Nici măcar nu întreb.', highlight: ['brusc', 'închid'], set: 'home', time: 'night', action: 'sad', camera: 'push', props: ['🍝', '😴'], bigProp: '🍝', sticker: 'ZZZ...' },
+  { narration: 'Toți zic că e vina stomacului. Eu zic că e un complot împotriva siestei.', highlight: ['stomacului', 'siestei'], set: 'city', time: 'day', action: 'shrug', camera: 'orbit', props: ['🤷', '🥱'], bigProp: '🍽️', npc: 2 },
+  { narration: 'Corpul e o fabrică: mănânci, și el cere pauză imediat.', highlight: ['fabrică', 'pauză'], set: 'body', time: 'day', action: 'present', camera: 'pan', props: ['🏭', '💤'], bigProp: '🍔' },
+  { narration: 'Insulina intră în scenă și trimite zahărul în celule, fără să întrebe.', highlight: ['Insulina', 'zahărul'], set: 'lab', time: 'day', action: 'point', camera: 'push', props: ['🧪', '😴'], bigProp: '🍰', sticker: 'CLASIC' },
+  { narration: 'Apoi apare triptofanul în creier. Sună complicat, dar înseamnă „culcă-te”.', highlight: ['triptofanul', 'creier'], set: 'body', time: 'day', action: 'think', camera: 'orbit', props: ['🧠', '🌙'], bigProp: '🛌' },
+  { narration: 'Creierul face serotonină și melatonină, iar eu fac o figură foarte serioasă.', highlight: ['melatonină', 'serios'], set: 'space', time: 'night', action: 'present', camera: 'pull', props: ['🌙', '✨'], bigProp: '😴' },
+  { narration: 'Practic, corpul apasă pe pauză fix când aveai treabă. Foarte corect.', highlight: ['pauză', 'treabă'], set: 'tech', time: 'night', action: 'angry', camera: 'push', props: ['⏸️', '💻'], bigProp: '⏯️', sticker: 'PAUZĂ!' },
+  { narration: 'Mai e și ritmul zilei: la prânz temperatura scade, deci e matematic să dormi.', highlight: ['prânz', 'scade'], set: 'office', time: 'day', action: 'talk', camera: 'pan', props: ['⏰', '📉'], bigProp: '🌡️' },
+  { narration: 'Și strămoșii dormeau la amiază. Cine sunt eu să contrazic tradiția?', highlight: ['strămoșii', 'tradiția'], set: 'castle', time: 'sunset', action: 'present', camera: 'orbit', props: ['🏺', '🔥'], bigProp: '🛌', npc: 2 },
+  { narration: 'Soluția? Mănâncă mai ușor, bea apă sau... lasă, mai bine mai dormim cinci minute.', highlight: ['Soluția', 'cinci'], set: 'beach', time: 'sunset', action: 'celebrate', camera: 'pull', props: ['☀️', '🏖️'], bigProp: '😴', sticker: 'SIESTA!' },
 ];
-const DEMO_TITLE = 'De ce ne e somn după masă?';
+const DEMO_TITLE = 'De ce ne e somn după masă? (Varianta Garfield)';
 
 /* =====================  NORMALIZARE SCENE  ===================== */
 const STOP = new Set(['de', 'la', 'în', 'și', 'si', 'sau', 'cu', 'pe', 'că', 'ca', 'să', 'nu', 'o', 'un', 'a', 'al', 'ale', 'din', 'se', 'ce', 'mai', 'dar', 'iar', 'pentru', 'prin', 'spre', 'fără', 'când', 'cum', 'care', 'le', 'îl', 'ți', 'mi', 'te', 'e', 'au', 'ai', 'ei', 'lui', 'ne', 'va', 'fi', 'ți-l', 'mă']);
@@ -961,7 +890,7 @@ function normScene(sc, i) {
   return o;
 }
 
-/* =====================  SUBTITRĂRI: bucăți scurte, mai multe cadre  ===================== */
+/* =====================  SUBTITRĂRI  ===================== */
 function chunkify(sc) {
   const words = sc.narration.split(' '), groups = []; let cur = [];
   for (let i = 0; i < words.length; i++) {
@@ -979,10 +908,11 @@ function chunkify(sc) {
 }
 function buildTimeline() {
   let t = 0;
+  const rate = S.opt.rate || 0.94;
   for (const sc of S.scenes) {
-    const est = sc.narration.split(' ').length / 2.55;
-    sc.speech = sc.buf ? sc.buf.duration : Math.max(1.4, est);
-    sc.voiceOff = .14; sc.dur = Math.max(2.1, sc.voiceOff + sc.speech + .42); sc.start = t; t += sc.dur;
+    const est = (sc.narration.split(' ').length / 2.45) / rate;
+    sc.speech = sc.buf ? sc.buf.duration : Math.max(1.5, est);
+    sc.voiceOff = .14; sc.dur = Math.max(2.2, sc.voiceOff + sc.speech + .42); sc.start = t; t += sc.dur;
     chunkify(sc); const tot = sc.chunks.reduce((a, c) => a + c.chars, 0); let a = sc.voiceOff;
     for (const c of sc.chunks) { const d = c.chars / tot * sc.speech; c.t0 = a; c.t1 = a + d; a += d; }
     if (!sc._data) { sc._data = {}; sc._rand = rng(sc.seed); }
@@ -1022,7 +952,7 @@ function drawSubs(sc, lt) {
 function beatAt(sc, lt) { let b = 0; for (const c of sc.chunks) if (c.emph && lt >= c.t0) b = Math.exp(-(lt - c.t0) * 5); else if (lt < c.t0) break; return b; }
 const NPC_POS = [[-1.3, -1.3, .9, 'palton', .7], [1.5, -1.7, .85, 'silueta', -.7], [-2.2, -2.9, .8, 'silueta', .6], [2.45, -3.1, .8, 'doctor', -.6]];
 function renderFrame(t) {
-  if (t <= .001 && !S.playing && !S.recording) t = Math.min(1.0, S.total * .2); // cadru-poster
+  if (t <= .001 && !S.playing && !S.recording) t = Math.min(1.0, S.total * .2);
   const sc = sceneAt(t); if (!sc || !sc.chunks) { ctx.fillStyle = '#0b0d12'; ctx.fillRect(0, 0, W, H); return; }
   const lt = clamp(t - sc.start, 0, sc.dur), p = lt / sc.dur, beat = beatAt(sc, lt), O = S.opt;
   let dist = 5.2, yaw = 0, elev = .1, tx = 0;
@@ -1041,18 +971,14 @@ function renderFrame(t) {
   ctx.clearRect(0, 0, W, H);
   (SETS[sc.set] || SETS.abstract)(E);
   const rim = E.rim || '#ffb36b', side = sc.side;
-  // NPC
   for (let i = 0; i < sc.npc; i++) { const n = NPC_POS[i]; drawChar(R, { x: n[0] + Math.sin(t * .9 + i) * .02, y: E.floatY || 0, z: n[1], sc: n[2], t: t + i * 1.7, action: i % 2 ? 'talk' : 'shrug', outfit: n[3], hair: ['scurt', 'sapca', 'cret', 'scurt'][i], yaw: n[4], speaking: false, rim, glasses: i === 2 }); }
-  // recuzită în 3D
   const pp = [[-side * .8, 2.0, -.5], [side * .85, 2.05, -.6], [0, 2.35, -1.0]];
   sc.props.forEach((e, i) => { if (e === sc.bigProp && sc.props.length > 1 && i === 0) return; const k = easeBack(clamp((lt - .25 - i * .18) / .4, 0, 1)); const q = pp[i % 3]; R.label([q[0], q[1] + .06 * Math.sin(t * 2 + i * 2), q[2]], e, .46 * k, { rot: .12 * Math.sin(t * 1.7 + i), zb: 4 }); });
   if (sc.bigProp) { const k = easeBack(clamp((lt - .12) / .45, 0, 1)); R.label([side * .72, 1.25 + .05 * Math.sin(t * 2.2), -.7], sc.bigProp, .95 * k, { rot: .1 * Math.sin(t * 1.5) * side, glow: rim, zb: 4 }); }
   if (sc.photoImg) { const im = sc.photoImg, k = easeBack(clamp((lt - .3) / .4, 0, 1)), w = .8, h = Math.min(1, w * im.height / im.width); R.image([-side * .78, 1.6, -.9], im, w * k, h * k, { rot: -.08 * side, zb: 6 }); }
   drawChar(R, { x: 0, y: E.floatY || 0, z: 0, t, action: sc.action, outfit: O.outfit, hair: O.hair, glasses: O.glasses, tie: O.tie, side, beat, speaking: lt >= sc.voiceOff && lt <= sc.voiceOff + sc.speech, rim });
   R.flush();
-  // confetti la "celebrate" în orice decor
   if (sc.action === 'celebrate' && sc.set !== 'stadium') for (let i = 0; i < 36; i++) { const x = hash(i, 3) * W, y = ((hash(i, 8) * H + lt * (120 + hash(i, 5) * 160)) % H); ctx.save(); ctx.translate(x + Math.sin(lt * 2 + i) * 14, y); ctx.rotate(lt * 4 + i); ctx.fillStyle = HL_COLORS[i % 5]; ctx.fillRect(-4, -2, 8, 4); ctx.restore(); }
-  // vinietă + jos întunecat (ca în referință)
   let g = ctx.createLinearGradient(0, H * .55, 0, H); g.addColorStop(0, 'rgba(8,6,16,0)'); g.addColorStop(1, 'rgba(8,6,16,.78)'); ctx.fillStyle = g; ctx.fillRect(0, H * .55, W, H * .45);
   g = ctx.createRadialGradient(W / 2, H * .42, H * .25, W / 2, H * .45, H * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   drawSticker(sc, lt); drawSubs(sc, lt);
@@ -1060,7 +986,7 @@ function renderFrame(t) {
   const fin = S.total - t; if (fin < .35) { ctx.fillStyle = `rgba(0,0,0,${1 - fin / .35})`; ctx.fillRect(0, 0, W, H); }
 }
 
-/* =====================  AUDIO  ===================== */
+/* =====================  AUDIO & CLIP  ===================== */
 const A = { ctx: null, src: [], dest: null, master: null, voice: null, fxg: null, spk: null };
 function ensureAudio() {
   if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return; }
@@ -1072,34 +998,55 @@ function ensureAudio() {
 function stopAudio() { for (const s of A.src) { try { s.stop(); } catch (e) { } } A.src = []; if ('speechSynthesis' in window) { try { speechSynthesis.cancel(); } catch (e) { } } S.spoken = -1; }
 function startAudio(from) {
   stopAudio(); if (!A.ctx) return; const now = A.ctx.currentTime + .06; S.clock0 = now; S.base = from;
-  const play = (buf, at, node) => { const s = A.ctx.createBufferSource(); s.buffer = buf; s.connect(node); const d = at - from; if (d >= 0) s.start(now + d, 0); else if (-d < buf.duration) s.start(now, -d); else return; A.src.push(s); };
-  for (const sc of S.scenes) if (sc.buf) play(sc.buf, sc.start + sc.voiceOff, A.voice);
-  if (S.fx && S.opt.music) play(S.fx, 0, A.fxg);
+  const play = (buf, at, node, rate = 1) => {
+    const s = A.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(node);
+    const d = at - from; if (d >= 0) s.start(now + d, 0); else if (-d < buf.duration / rate) s.start(now, Math.max(0, -d * rate)); else return;
+    A.src.push(s);
+  };
+  if (S.opt.voice === 'clip' && S.opt.clipMode === 'track' && S.clipBuf) {
+    play(S.clipBuf, 0, A.voice, S.opt.rate || 1);
+  } else {
+    for (const sc of S.scenes) if (sc.buf) play(sc.buf, sc.start + sc.voiceOff, A.voice, 1);
+  }
+  if (S.fx && S.opt.music) play(S.fx, 0, A.fxg, 1);
 }
 function clockT() { return S.playing && A.ctx ? Math.max(S.base, S.base + (A.ctx.currentTime - S.clock0)) : S.playhead; }
 async function buildFx() {
   const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC || !S.total) return null;
   const sr = 22050, N = Math.ceil((S.total + 1) * sr), oc = new OC(1, N, sr), out = oc.createGain(); out.gain.value = 1; out.connect(oc.destination);
   const nb = oc.createBuffer(1, sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const mtof = m => 440 * Math.pow(2, (m - 69) / 12), bpm = 98, beat = 60 / bpm, prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12), bpm = 92, beat = 60 / bpm, prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
   const env = (g, t0, a, d, v) => { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d); };
   for (let bar = 0; bar * beat * 4 < S.total + 1; bar++) {
     const t0 = bar * beat * 4, ch = prog[bar % 4];
     for (const n of ch) { const o = oc.createOscillator(), g = oc.createGain(); o.type = 'triangle'; o.frequency.value = mtof(n); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.03, t0 + .5); g.gain.linearRampToValueAtTime(.0001, t0 + beat * 4); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + beat * 4 + .05); }
-    for (let b = 0; b < 4; b++) {
-      const tt = t0 + b * beat; const o = oc.createOscillator(), g = oc.createGain(); o.type = 'sine'; o.frequency.value = mtof(ch[0] - 24 + (b === 2 ? 7 : 0)); env(g, tt, .01, beat * .8, .11); o.connect(g); g.connect(out); o.start(tt); o.stop(tt + beat);
-      if (b % 2 === 0) { const k = oc.createOscillator(), kg = oc.createGain(); k.frequency.setValueAtTime(140, tt); k.frequency.exponentialRampToValueAtTime(42, tt + .12); env(kg, tt, .004, .16, .2); k.connect(kg); kg.connect(out); k.start(tt); k.stop(tt + .2); }
-      const h = oc.createBufferSource(), hf = oc.createBiquadFilter(), hg = oc.createGain(); h.buffer = nb; hf.type = 'highpass'; hf.frequency.value = 7000; env(hg, tt + beat / 2, .002, .04, .035); h.connect(hf); hf.connect(hg); hg.connect(out); h.start(tt + beat / 2, 0, .1);
-    }
   }
-  S.scenes.forEach((sc, i) => {
-    if (i > 0) { const t0 = Math.max(0, sc.start - .05), s = oc.createBufferSource(), f = oc.createBiquadFilter(), g = oc.createGain(); s.buffer = nb; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(3600, t0 + .34); env(g, t0, .12, .26, .3); s.connect(f); f.connect(g); g.connect(out); s.start(t0, 0, .5); }
-    for (const c of sc.chunks) if (c.emph) { const t0 = sc.start + c.t0, o = oc.createOscillator(), g = oc.createGain(); o.frequency.setValueAtTime(760, t0); o.frequency.exponentialRampToValueAtTime(1180, t0 + .07); env(g, t0, .004, .08, .06); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + .12); }
-  });
   return oc.startRendering();
 }
 
-/* =====================  PLAYER  ===================== */
+async function handleClipFile(file) {
+  if (!file) return;
+  ensureAudio();
+  busy(true, 'Extrag pista audio din clip…');
+  try {
+    const ab = await file.arrayBuffer();
+    const decoded = await A.ctx.decodeAudioData(ab);
+    S.clipBuf = decoded;
+    S.clipName = file.name;
+    $('#clipInfo').textContent = `Clip extras: ${file.name} (${decoded.duration.toFixed(1)}s) · Profil: ${$('#voicePreset option:checked').textContent}`;
+    if (S.scenes.length) {
+      if (S.opt.clipMode === 'track') S.total = Math.max(S.total, decoded.duration);
+      buildTimeline();
+      renderScenesList();
+    }
+    toast('Am extras sunetul din clip.');
+  } catch (e) {
+    toast('Nu am putut extrage audio din fișier: ' + (e.message || e));
+  }
+  busy(false);
+}
+
+/* =====================  PLAYER & EXPORT  ===================== */
 const fmt = t => { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
 function updateTime() { $('#time').textContent = fmt(S.playhead) + ' / ' + fmt(S.total); const sk = $('#seek'); sk.value = S.total ? Math.round(S.playhead / S.total * 1000) : 0; sk.style.setProperty('--p', (S.total ? S.playhead / S.total * 100 : 0) + '%'); }
 function setPlayUI() { document.body.classList.toggle('is-playing', S.playing); $('#btnPlay').setAttribute('aria-label', S.playing ? 'Pauză' : 'Redă'); }
@@ -1111,7 +1058,12 @@ let lastIdx = -1;
 function markActive() { if (S.idx !== lastIdx) { lastIdx = S.idx; document.querySelectorAll('.sc').forEach((e, i) => e.classList.toggle('on', i === S.idx)); } }
 function browserSpeak(idx) {
   if (!('speechSynthesis' in window) || S.spoken === idx) return; S.spoken = idx; speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(S.scenes[idx].narration); u.lang = 'ro-RO'; u.rate = 1.08; u.pitch = .95; const v = speechSynthesis.getVoices().find(v => /^ro/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(S.scenes[idx].narration);
+  u.lang = 'ro-RO';
+  u.rate = clamp((S.opt.rate || 0.94) * 1.05, 0.6, 1.6);
+  u.pitch = clamp(S.opt.pitch || 0.84, 0.5, 1.5);
+  const v = speechSynthesis.getVoices().find(v => /^ro/i.test(v.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
 }
 let _tickErr = false;
 function tick() {
@@ -1120,13 +1072,12 @@ function tick() {
     if (S.playing) {
       const t = clockT(); S.playhead = t;
       if (t >= S.total) { S.playhead = S.total; S.playing = false; stopAudio(); setPlayUI(); if (S.recording) finishRecording(); }
-      else if (S.opt.voice === 'browser' && !S.recording) { sceneAt(t); browserSpeak(S.idx); }
+      else if ((S.opt.voice === 'browser' || (S.opt.voice === 'clip' && S.opt.clipMode === 'ref')) && !S.recording) { sceneAt(t); browserSpeak(S.idx); }
     }
     if (S.scenes.length && S.scenes[0].chunks) { renderFrame(S.playhead); if (!S.scrub) updateTime(); markActive(); }
   } catch (e) { if (!_tickErr) { _tickErr = true; console.error('render', e); } }
 }
 
-/* =====================  EXPORT  ===================== */
 function pickMime() { const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || ''; }
 let REC = null;
 function startRecording() {
@@ -1138,13 +1089,12 @@ function startRecording() {
   REC.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
   REC.onstop = () => {
     const type = REC.mimeType || mime || 'video/webm', ext = /mp4/.test(type) ? 'mp4' : 'webm', blob = new Blob(parts, { type }), url = URL.createObjectURL(blob);
-    const box = $('#exportBox'); box.classList.remove('hidden'); box.innerHTML = `<video src="${url}" controls playsinline></video><a class="primary" download="video-${Date.now()}.${ext}" href="${url}">⬇ Salvează videoclipul (.${ext})</a><small>${(blob.size / 1048576).toFixed(1)} MB · dacă nu pornește descărcarea, ține apăsat pe video și alege „Salvează".</small>`;
+    const box = $('#exportBox'); box.classList.remove('hidden'); box.innerHTML = `<video src="${url}" controls playsinline></video><a class="primary" download="video-${Date.now()}.${ext}" href="${url}">⬇ Salvează videoclipul (.${ext})</a><small>${(blob.size / 1048576).toFixed(1)} MB</small>`;
     S.recording = false; if (A.spk) A.spk.gain.value = S.muted ? 0 : 1; document.body.classList.remove('recording'); busy(false); $('#btnExport').disabled = false;
   };
   S.recording = true; document.body.classList.add('recording'); $('#btnExport').disabled = true; if (A.spk) A.spk.gain.value = 0;
   busy(true, 'Se înregistrează videoclipul… ține pagina deschisă (' + fmt(S.total) + ')');
   S.playhead = 0; REC.start(300); play();
-  if (S.opt.voice === 'browser') toast('Vocea browserului nu poate fi înregistrată în fișier. Pentru voce în video folosește ElevenLabs sau OpenAI.');
 }
 function finishRecording() { setTimeout(() => { try { REC.stop(); } catch (e) { } }, 500); }
 
@@ -1156,15 +1106,24 @@ async function geminiModels(key) {
   const score = n => { const v = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0); return v * 10 + (/flash/.test(n) ? 3 : /pro/.test(n) ? 1 : 0) + (/latest/.test(n) ? -1 : 0); };
   return ok.map(m => m.name).sort((a, b) => score(b) - score(a));
 }
-async function geminiScript(topic, secs, tone, key) {
-  const n = Math.max(6, Math.round(secs / 4.2)), words = Math.round(secs * 2.55);
-  const prompt = `Ești scenarist de top pentru videoclipuri verticale TikTok educaționale în limba română, în stilul canalului „Gicu Caraș": ton colocvial, direct, ${tone}, explicații foarte simple (ce este, cum funcționează, de ce, pentru ce), exemple din viața de zi cu zi, metafore vizuale amuzante, hook puternic în prima propoziție, un plot-twist la mijloc și un final memorabil.
+function activePersonaText() {
+  const t = $('#tone').value;
+  const custom = $('#customPersona').value.trim();
+  if (t === 'garfield') {
+    return `stilul lui Garfield (motan leneș, cinic, ironic, uscat, pasionat de mâncare și somn, iritat de luni și efort, dar surprinzător de logic)${custom ? '. Detalii suplimentare: ' + custom : ''}`;
+  }
+  if (t === 'custom') return custom || 'ironic și amuzant';
+  return `${t}${custom ? ' — ' + custom : ''}`;
+}
+async function geminiScript(topic, secs, key) {
+  const n = Math.max(6, Math.round(secs / 4.2)), words = Math.round(secs * 2.45);
+  const persona = activePersonaText();
+  const prompt = `Ești scenarist pentru videoclipuri verticale TikTok în limba română.
+Personalitate / stil: ${persona}.
 SUBIECT: «${topic}»
 Durată: ~${secs} secunde ≈ ${words} cuvinte în total, împărțite în EXACT ${n} scene (8–14 cuvinte per scenă, fraze scurte, fără liste).
-Fiecare scenă trebuie să ilustreze LITERAL sau METAFORIC ce se spune în ea: decorul (set), acțiunea personajului și recuzita trebuie legate direct de conținutul frazei și de subiect. Scenele consecutive trebuie să schimbe decorul și camera, ca să fie dinamic. Scenariul trebuie să vorbească DOAR despre subiect.
 Răspunde STRICT cu JSON valid (fără markdown), cu forma:
-{"title":"titlu scurt","scenes":[{"narration":"textul rostit (diacritice corecte)","highlight":["1-3 cuvinte-cheie din narațiune"],"set":"city|beach|lab|stadium|home|nature|mountain|space|office|castle|body|money|school|tech|underwater","time":"day|sunset|night|dawn","action":"talk|point|shrug|think|run|celebrate|scared|present|sad|wave|angry","camera":"push|pull|orbit|pan|static","props":["1-3 emoji concrete legate de frază"],"bigProp":"UN emoji mare, obiectul central al frazei","npc":0,"photo":"opțional: interogare Wikipedia pentru o poză reală relevantă (sau gol)","sticker":"opțional: cuvânt de impact scurt, ex: BAM!, NU!, ATENȚIE! (sau gol)"}]}
-Reguli: prima scenă = hook șocant/curios; ultima = concluzie + o glumă; set „body" doar pentru corp/biologie, „money" pentru bani/economie, „space" pentru cosmos etc.; emoji = un singur caracter emoji; npc = număr 0-3 de figuranți când scena are mulțime; maxim 4 stickere în tot videoclipul.`;
+{"title":"titlu scurt","scenes":[{"narration":"textul rostit (diacritice corecte)","highlight":["1-3 cuvinte-cheie din narațiune"],"set":"city|beach|lab|stadium|home|nature|mountain|space|office|castle|body|money|school|tech|underwater","time":"day|sunset|night|dawn","action":"talk|point|shrug|think|run|celebrate|scared|present|sad|wave|angry","camera":"push|pull|orbit|pan|static","props":["1-3 emoji concrete legate de frază"],"bigProp":"UN emoji mare, obiectul central al frazei","npc":0,"photo":"opțional: interogare Wikipedia (sau gol)","sticker":"opțional: cuvânt scurt, ex: BAM!, LUNI! (sau gol)"}]}`;
   const models = await geminiModels(key); if (!models.length) throw new Error('Nu am găsit niciun model Gemini disponibil pentru cheia ta.');
   let lastErr;
   for (const m of models.slice(0, 4)) {
@@ -1178,20 +1137,17 @@ Reguli: prima scenă = hook șocant/curios; ultima = concluzie + o glumă; set �
   }
   throw lastErr;
 }
-async function ttsEleven(text, key, voice) {
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, { method: 'POST', headers: { 'xi-api-key': key, 'Content-Type': 'application/json', 'Accept': 'audio/mpeg' }, body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2', voice_settings: { stability: .35, similarity_boost: .8, style: .45, use_speaker_boost: true, speed: 1.06 } }) });
-  if (!r.ok) throw new Error('ElevenLabs: ' + await errText(r)); return r.arrayBuffer();
-}
 async function ttsOpenAI(text, key, voice) {
-  const r = await fetch('https://api.openai.com/v1/audio/speech', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice, input: text, instructions: 'Vorbește în limba română, ton energic, colocvial, ușor ironic, ca un povestitor de TikTok. Ritm alert.', response_format: 'mp3' }) });
+  const r = await fetch('https://api.openai.com/v1/audio/speech', { method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'gpt-4o-mini-tts', voice, input: text, instructions: `Vorbește în limba română cu personalitatea: ${activePersonaText()}. Ritm alert, dar clar.`, response_format: 'mp3' }) });
   if (!r.ok) throw new Error('OpenAI: ' + await errText(r)); return r.arrayBuffer();
 }
 async function voiceAll() {
-  const v = S.opt.voice; if (v !== 'eleven' && v !== 'openai') { S.scenes.forEach(s => { s.buf = null; s.voiceKey = ''; }); return; }
-  const key = v === 'eleven' ? $('#kEleven').value.trim() : $('#kOpenai').value.trim(); if (!key) throw new Error('Lipsește cheia pentru voce.');
-  ensureAudio(); const voice = v === 'eleven' ? $('#voiceEleven').value : $('#voiceOpenai').value; let done = 0, err = null;
-  const todo = S.scenes.filter(s => s.voiceKey !== v + voice + s.narration);
-  const worker = async () => { while (todo.length) { const s = todo.shift(); try { const ab = v === 'eleven' ? await ttsEleven(s.narration, key, voice) : await ttsOpenAI(s.narration, key, voice); s.buf = await A.ctx.decodeAudioData(ab); s.voiceKey = v + voice + s.narration; } catch (e) { err = err || e; s.buf = null; todo.length = 0; } done++; busy(true, `Generez vocea… ${Math.min(done, S.scenes.length)}/${S.scenes.length}`); } };
+  const v = S.opt.voice;
+  if (v !== 'openai') { S.scenes.forEach(s => { s.buf = null; s.voiceKey = ''; }); return; }
+  const key = $('#kOpenai').value.trim(); if (!key) throw new Error('Lipsește cheia OpenAI pentru voce.');
+  ensureAudio(); const voice = $('#voiceOpenai').value; let done = 0, err = null;
+  const todo = S.scenes.filter(s => s.voiceKey !== v + voice + s.narration + activePersonaText());
+  const worker = async () => { while (todo.length) { const s = todo.shift(); try { const ab = await ttsOpenAI(s.narration, key, voice); s.buf = await A.ctx.decodeAudioData(ab); s.voiceKey = v + voice + s.narration + activePersonaText(); } catch (e) { err = err || e; s.buf = null; todo.length = 0; } done++; busy(true, `Generez vocea… ${Math.min(done, S.scenes.length)}/${S.scenes.length}`); } };
   await Promise.all([worker(), worker(), worker()]); if (err) throw err;
 }
 async function fetchPhoto(q) {
@@ -1205,9 +1161,24 @@ async function photosAll() { if (!S.opt.photos) { S.scenes.forEach(s => s.photoI
 function busy(on, txt) { $('#busy').classList.toggle('hidden', !on); if (txt) $('#busytxt').textContent = txt; }
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.k); toast.k = setTimeout(() => t.classList.remove('show'), 6500); }
 function setStatus(m, bad) { const s = $('#status'); s.textContent = m || ''; s.classList.toggle('bad', !!bad); }
+function applyVoicePreset() {
+  const pr = $('#voicePreset').value;
+  if (pr === 'garfield') { $('#voiceRate').value = '0.94'; $('#voicePitch').value = '0.84'; }
+  else if (pr === 'deadpan') { $('#voiceRate').value = '0.88'; $('#voicePitch').value = '0.78'; }
+  else if (pr === 'energetic') { $('#voiceRate').value = '1.08'; $('#voicePitch').value = '1.02'; }
+  $('#rateVal').textContent = parseFloat($('#voiceRate').value).toFixed(2);
+  $('#pitchVal').textContent = parseFloat($('#voicePitch').value).toFixed(2);
+}
 function readOpts() {
-  const O = S.opt; O.outfit = $('#outfit').value; O.hair = $('#hair').value; O.glasses = $('#glasses').checked; O.tie = $('#tie').checked; O.music = $('#music').checked; O.photos = $('#photos').checked;
-  O.voice = document.querySelector('input[name=voice]:checked').value; const w = parseInt($('#res').value); if (w !== W) setRes(w);
+  const O = S.opt;
+  O.outfit = $('#outfit').value; O.hair = $('#hair').value; O.glasses = $('#glasses').checked; O.tie = $('#tie').checked; O.music = $('#music').checked; O.photos = $('#photos').checked;
+  O.voice = document.querySelector('input[name=voice]:checked').value;
+  O.clipMode = $('#clipMode').value;
+  O.rate = parseFloat($('#voiceRate').value) || 0.94;
+  O.pitch = parseFloat($('#voicePitch').value) || 0.84;
+  $('#rateVal').textContent = O.rate.toFixed(2);
+  $('#pitchVal').textContent = O.pitch.toFixed(2);
+  const w = parseInt($('#res').value); if (w !== W) setRes(w);
 }
 async function finalize(label) {
   S.playhead = 0; buildTimeline(); renderScenesList();
@@ -1221,15 +1192,14 @@ async function generate(demo) {
     let data;
     if (demo) { data = { title: DEMO_TITLE, scenes: DEMO }; }
     else {
-      if (!topic) throw new Error('Scrie mai întâi subiectul videoclipului.'); const key = $('#kGemini').value.trim(); if (!key) throw new Error('Pune cheia Gemini (gratuită) în secțiunea „Chei API" sau apasă „Demo".');
-      busy(true, 'Scriu scenariul cu Gemini…'); setStatus('Scriu scenariul…'); data = await geminiScript(topic, parseInt(document.querySelector('input[name=dur]:checked').value), $('#tone').value, key);
+      if (!topic) throw new Error('Scrie mai întâi subiectul videoclipului.'); const key = $('#kGemini').value.trim(); if (!key) throw new Error('Pune cheia Gemini în secțiunea 4 sau apasă „Demo".');
+      busy(true, 'Scriu scenariul cu personalitatea selectată…'); setStatus('Scriu scenariul…'); data = await geminiScript(topic, parseInt(document.querySelector('input[name=dur]:checked').value), key);
     }
     S.title = data.title || topic; S.scenes = data.scenes.map(normScene); S.playhead = 0; buildTimeline();
     busy(true, 'Caut imagini reale…'); await photosAll();
-    busy(true, 'Generez vocea…'); setStatus('Generez vocea…'); let verr = null; try { await voiceAll(); } catch (e) { verr = e; S.scenes.forEach(s => s.buf = null); }
-    await finalize(demo ? 'Demo încărcat' : 'Videoclip gata');
+    busy(true, 'Pregătesc vocea…'); setStatus('Pregătesc vocea…'); let verr = null; try { await voiceAll(); } catch (e) { verr = e; S.scenes.forEach(s => s.buf = null); }
+    await finalize(demo ? 'Demo Garfield încărcat' : 'Videoclip gata');
     if (verr) { setStatus('Videoclipul e gata, dar vocea nu s-a generat: ' + verr.message, true); toast('Voce: ' + verr.message); }
-    if (demo && S.opt.voice === 'none') { /* nimic */ }
   } catch (e) { busy(false); setStatus(e.message || String(e), true); toast(e.message || String(e)); }
   btn.disabled = false; $('#btnDemo').disabled = false; busy(false);
 }
@@ -1247,32 +1217,40 @@ function renderScenesList() {
   const box = $('#scenes'); $('#scenesCard').classList.toggle('hidden', !S.scenes.length); box.innerHTML = '';
   S.scenes.forEach((s, i) => {
     const el = document.createElement('div'); el.className = 'sc'; const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    el.innerHTML = `<div class="sch"><b>${i + 1}</b><span>${fmt(s.start)}</span><button class="mini" data-go>▶ Vezi</button></div><textarea rows="2">${esc(s.narration)}</textarea><div class="row4"><select data-k="set">${optHTML(LBL.set, s.set)}</select><select data-k="action">${optHTML(LBL.action, s.action)}</select><select data-k="time">${optHTML(LBL.time, s.time)}</select><select data-k="camera">${optHTML(LBL.camera, s.camera)}</select></div><input data-k="props" value="${s.props.join(' ')}" placeholder="Emoji recuzită, ex: 🍺 ⚖️" />`;
+    el.innerHTML = `<div class="sch"><b>${i + 1}</b><span>${fmt(s.start)}</span><button class="mini" data-go>▶ Vezi</button></div><textarea rows="2">${esc(s.narration)}</textarea><div class="row4"><select data-k="set">${optHTML(LBL.set, s.set)}</select><select data-k="action">${optHTML(LBL.action, s.action)}</select><select data-k="time">${optHTML(LBL.time, s.time)}</select><select data-k="camera">${optHTML(LBL.camera, s.camera)}</select></div><input data-k="props" value="${s.props.join(' ')}" placeholder="Emoji recuzită, ex: 🍝 😴" />`;
     el.querySelector('[data-go]').onclick = () => { pause(); seek(s.start + .05); };
     box.appendChild(el);
   }); lastIdx = -1; markActive();
 }
-const saveKeys = ['kGemini', 'kEleven', 'kOpenai', 'topic'];
-function persist() { try { for (const id of saveKeys) localStorage.setItem('sv_' + id, $('#' + id).value); for (const id of ['outfit', 'hair', 'voiceEleven', 'voiceOpenai', 'tone', 'res']) localStorage.setItem('sv_' + id, $('#' + id).value); for (const id of ['glasses', 'tie', 'music', 'photos']) localStorage.setItem('sv_' + id, $('#' + id).checked ? '1' : '0'); localStorage.setItem('sv_voice', document.querySelector('input[name=voice]:checked').value); localStorage.setItem('sv_dur', document.querySelector('input[name=dur]:checked').value); } catch (e) { } }
+const saveKeys = ['kGemini', 'kOpenai', 'topic', 'customPersona'];
+function persist() { try { for (const id of saveKeys) localStorage.setItem('sv_' + id, $('#' + id).value); for (const id of ['outfit', 'hair', 'voiceOpenai', 'tone', 'res', 'voicePreset', 'clipMode', 'voiceRate', 'voicePitch']) localStorage.setItem('sv_' + id, $('#' + id).value); for (const id of ['glasses', 'tie', 'music', 'photos']) localStorage.setItem('sv_' + id, $('#' + id).checked ? '1' : '0'); localStorage.setItem('sv_voice', document.querySelector('input[name=voice]:checked').value); localStorage.setItem('sv_dur', document.querySelector('input[name=dur]:checked').value); } catch (e) { } }
 function restore() {
   try {
     for (const id of saveKeys) { const v = localStorage.getItem('sv_' + id); if (v !== null) $('#' + id).value = v; }
-    for (const id of ['outfit', 'hair', 'tone', 'res']) { const v = localStorage.getItem('sv_' + id); if (v) $('#' + id).value = v; }
+    for (const id of ['outfit', 'hair', 'tone', 'res', 'voicePreset', 'clipMode', 'voiceRate', 'voicePitch']) { const v = localStorage.getItem('sv_' + id); if (v) $('#' + id).value = v; }
     for (const id of ['glasses', 'tie', 'music', 'photos']) { const v = localStorage.getItem('sv_' + id); if (v !== null) $('#' + id).checked = v === '1'; }
     const vo = localStorage.getItem('sv_voice'); if (vo) { const r = document.querySelector(`input[name=voice][value=${vo}]`); if (r) r.checked = true; }
     const du = localStorage.getItem('sv_dur'); if (du) { const r = document.querySelector(`input[name=dur][value="${du}"]`); if (r) r.checked = true; }
   } catch (e) { }
 }
-async function loadElevenVoices() {
-  const key = $('#kEleven').value.trim(); if (!key) { toast('Pune întâi cheia ElevenLabs.'); return; }
-  try { const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': key } }); if (!r.ok) throw new Error(await errText(r)); const j = await r.json(); $('#voiceEleven').innerHTML = j.voices.map(v => `<option value="${v.voice_id}">${v.name}</option>`).join(''); toast('Am încărcat ' + j.voices.length + ' voci din contul tău.'); persist(); } catch (e) { toast('ElevenLabs: ' + e.message); }
-}
 function syncVoiceUI() { const v = document.querySelector('input[name=voice]:checked').value; document.querySelectorAll('[data-voice]').forEach(e => e.classList.toggle('hidden', e.dataset.voice !== v)); }
 function init() {
   $('#outfit').innerHTML = Object.entries(OUTFITS).map(([k, o]) => `<option value="${k}">${o.name}</option>`).join('');
   restore(); syncVoiceUI(); readOpts();
-  document.querySelectorAll('input,select,textarea').forEach(e => e.addEventListener('input', () => { persist(); if (e.name === 'voice') syncVoiceUI(); readOpts(); if (e.id === 'res') renderFrame(S.playhead); }));
-  $('#btnGen').onclick = () => generate(false); $('#btnDemo').onclick = () => generate(true); $('#btnApply').onclick = applyEdits; $('#btnEleven').onclick = loadElevenVoices;
+  $('#clipFile').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) handleClipFile(f); });
+  $('#btnClearClip').onclick = () => {
+    S.clipBuf = null; S.clipName = ''; $('#clipFile').value = '';
+    $('#clipInfo').textContent = 'Profil implicit activ: Garfield (grav, leneș, cinic) · Niciun clip încărcat';
+    buildTimeline(); renderScenesList();
+  };
+  $('#voicePreset').addEventListener('change', () => { applyVoicePreset(); readOpts(); persist(); buildTimeline(); });
+  document.querySelectorAll('input,select,textarea').forEach(e => e.addEventListener('input', () => {
+    if (e.id === 'voiceRate' || e.id === 'voicePitch') $('#voicePreset').value = 'custom';
+    persist(); if (e.name === 'voice') syncVoiceUI(); readOpts();
+    if (e.id === 'res') renderFrame(S.playhead);
+    if (e.id === 'voiceRate' || e.id === 'clipMode') { buildTimeline(); renderScenesList(); }
+  }));
+  $('#btnGen').onclick = () => generate(false); $('#btnDemo').onclick = () => generate(true); $('#btnApply').onclick = applyEdits;
   const toggle = () => S.playing ? pause() : play(); $('#btnPlay').onclick = toggle; $('#bigplay').onclick = toggle; cv.onclick = toggle;
   $('#btnRestart').onclick = () => { seek(0); if (!S.playing) play(); };
   $('#btnMute').onclick = () => { S.muted = !S.muted; if (A.spk) A.spk.gain.value = S.muted ? 0 : 1; $('#btnMute').textContent = S.muted ? '🔇 Fără sunet' : '🔊 Sunet'; if ('speechSynthesis' in window && S.muted) speechSynthesis.cancel(); };
@@ -1284,13 +1262,12 @@ function init() {
   sk.addEventListener('pointerup', endScrub); sk.addEventListener('change', endScrub);
   document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); toggle(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.playing && !S.recording) pause(); });
-  S.title = DEMO_TITLE; S.scenes = DEMO.map(normScene); buildTimeline(); renderScenesList(); renderFrame(0); setStatus('Demo încărcat — apasă ▶ sau scrie propriul subiect.');
+  S.title = DEMO_TITLE; S.scenes = DEMO.map(normScene); buildTimeline(); renderScenesList(); renderFrame(0); setStatus('Demo Garfield încărcat (fără ElevenLabs) — apasă ▶ sau scrie propriul subiect.');
   buildFx().then(b => { S.fx = b; }).catch(() => { });
   requestAnimationFrame(tick);
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
 }
 window.addEventListener('DOMContentLoaded', init);
-
 </script>
 </body>
 </html>
